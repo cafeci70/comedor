@@ -97,31 +97,20 @@ $horaFin = $turnoConfig['hora_fin'] . ':59';
 
 $conn->begin_transaction();
 try {
-    if ($token !== '' && $token !== '####') {
-        $sql = "SELECT c.comp_id, c.comp_fecha, c.{$cols['comp_col']} AS comprado,
-                       c.{$cols['estado_col']} AS estado_ticket,
-                       DATE_FORMAT(c.{$cols['validado_col']}, '%H:%i:%s') AS validado_hora,
-                       a.alum_id, a.alum_codigo, a.alum_nombres, a.alum_apellido_pa, a.alum_apellido_ma, a.alum_beca,
-                       m.{$cols['menu_col']} AS nombre_menu
-                FROM compra c
-                INNER JOIN alumnos a ON a.alum_id = c.alum_id
-                INNER JOIN menu m ON m.menu_id = c.menu_id
-                WHERE c.comp_fecha = CURDATE() AND c.comp_qr = ?
-                LIMIT 1 FOR UPDATE";
-        $rows = fetch_all_prepared($conn, $sql, 's', array($token));
-    } else {
-        $sql = "SELECT c.comp_id, c.comp_fecha, c.{$cols['comp_col']} AS comprado,
-                       c.{$cols['estado_col']} AS estado_ticket,
-                       DATE_FORMAT(c.{$cols['validado_col']}, '%H:%i:%s') AS validado_hora,
-                       a.alum_id, a.alum_codigo, a.alum_nombres, a.alum_apellido_pa, a.alum_apellido_ma, a.alum_beca,
-                       m.{$cols['menu_col']} AS nombre_menu
-                FROM compra c
-                INNER JOIN alumnos a ON a.alum_id = c.alum_id
-                INNER JOIN menu m ON m.menu_id = c.menu_id
-                WHERE c.comp_fecha = CURDATE() AND a.alum_codigo = ?
-                LIMIT 1 FOR UPDATE";
-        $rows = fetch_all_prepared($conn, $sql, 's', array($codigoBusqueda));
-    }
+    $useToken = ($token !== '' && $token !== '####');
+    $whereFilter = $useToken ? 'c.comp_qr = ?' : 'a.alum_codigo = ?';
+    $paramValue = $useToken ? $token : $codigoBusqueda;
+    $sql = "SELECT c.comp_id, c.comp_fecha, c.{$cols['comp_col']} AS comprado,
+                   c.{$cols['estado_col']} AS estado_ticket,
+                   DATE_FORMAT(c.{$cols['validado_col']}, '%H:%i:%s') AS validado_hora,
+                   a.alum_id, a.alum_codigo, a.alum_nombres, a.alum_apellido_pa, a.alum_apellido_ma, a.alum_beca,
+                   m.{$cols['menu_col']} AS nombre_menu
+            FROM compra c
+            INNER JOIN alumnos a ON a.alum_id = c.alum_id
+            INNER JOIN menu m ON m.menu_id = c.menu_id
+            WHERE c.comp_fecha = CURDATE() AND {$whereFilter}
+            LIMIT 1 FOR UPDATE";
+    $rows = fetch_all_prepared($conn, $sql, 's', array($paramValue));
 
     if (empty($rows) || $rows[0]['comprado'] !== 'si') {
         $conn->rollback();

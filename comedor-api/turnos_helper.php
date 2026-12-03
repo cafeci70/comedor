@@ -180,3 +180,31 @@ function menu_field_param($paramKey, $turnoHabilitado, $fallback = 'No disponibl
     $val = isset($_POST[$paramKey]) ? trim((string) $_POST[$paramKey]) : '';
     return $val !== '' ? $val : $fallback;
 }
+
+/**
+ * Lee y valida en orden los 10 campos comunes de registro/edición de menú diario
+ * según la habilitación vigente de cada turno.
+ *
+ * @param mysqli $conn
+ * @return array Lista ordenada [fecha, desayuno, alm_entrada, alm_postre, almuerzo, alm_bebida, cen_entrada, cen_postre, cena, cen_bebida].
+ */
+function leer_campos_menu_post($conn)
+{
+    $turnos = obtener_estado_turnos($conn);
+    $desOn = !empty($turnos['desayuno']['habilitado']);
+    $almOn = !empty($turnos['almuerzo']['habilitado']);
+    $cenOn = !empty($turnos['cena']['habilitado']);
+
+    return array(
+        require_date_param('POST', 'fecha'),
+        menu_field_param('desayuno', $desOn),
+        menu_field_param('almuerzo_entrada', $almOn),
+        menu_field_param('almuerzo_postre', $almOn),
+        menu_field_param('almuerzo', $almOn),
+        menu_field_param('almuerzo_bebida', $almOn),
+        menu_field_param('cena_entrada', $cenOn),
+        menu_field_param('cena_postre', $cenOn),
+        menu_field_param('cena', $cenOn),
+        menu_field_param('cena_bebida', $cenOn),
+    );
+}

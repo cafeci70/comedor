@@ -5,22 +5,9 @@ require_http_method('POST');
 require_api_role('secretaria');
 
 $conn = get_db_connection();
-$turnos = obtener_estado_turnos($conn);
-$desOn = !empty($turnos['desayuno']['habilitado']);
-$almOn = !empty($turnos['almuerzo']['habilitado']);
-$cenOn = !empty($turnos['cena']['habilitado']);
-
-$menu_id          = require_int_param('POST', 'id_menu');
-$fecha            = require_date_param('POST', 'fecha');
-$desayuno         = menu_field_param('desayuno', $desOn);
-$almuerzo_entrada = menu_field_param('almuerzo_entrada', $almOn);
-$almuerzo_postre  = menu_field_param('almuerzo_postre', $almOn);
-$almuerzo         = menu_field_param('almuerzo', $almOn);
-$almuerzo_bebida  = menu_field_param('almuerzo_bebida', $almOn);
-$cena_entrada     = menu_field_param('cena_entrada', $cenOn);
-$cena_postre      = menu_field_param('cena_postre', $cenOn);
-$cena             = menu_field_param('cena', $cenOn);
-$cena_bebida      = menu_field_param('cena_bebida', $cenOn);
+$menu_id = require_int_param('POST', 'id_menu');
+$campos = leer_campos_menu_post($conn);
+$fecha = $campos[0];
 
 $duplicados = fetch_all_prepared(
     $conn,
@@ -33,6 +20,8 @@ if (!empty($duplicados)) {
     send_json_error('Ya existe otro menú registrado para esa fecha', 409);
 }
 
+$params = $campos;
+$params[] = $menu_id;
 $affected = execute_prepared(
     $conn,
     'UPDATE menu
@@ -41,10 +30,7 @@ $affected = execute_prepared(
          menu_cena = ?, menu_cen_bebida = ?
      WHERE menu_id = ?',
     'ssssssssssi',
-    array(
-        $fecha, $desayuno, $almuerzo_entrada, $almuerzo_postre, $almuerzo,
-        $almuerzo_bebida, $cena_entrada, $cena_postre, $cena, $cena_bebida, $menu_id
-    )
+    $params
 );
 $conn->close();
 
