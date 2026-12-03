@@ -1,0 +1,26 @@
+// Archivo de configuración raíz donde se definen opciones comunes a todos los subproyectos/módulos.
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.6.1'
+
+        // NOTA: No agregues dependencias de la aplicación aquí; pertenecen
+        // a los archivos build.gradle individuales de cada módulo.
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url "https://jitpack.io" }
+    }
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
+}

@@ -1,0 +1,107 @@
+# Comedor — Tickets Comedor
+
+Sistema para la venta de tickets de **desayuno**, **almuerzo** y **cena** de un comedor universitario.
+
+- **`comedor-api/`** — Backend en PHP + MySQL con API JSON para la app móvil y panel web exclusivo de **Administrador** (reportes Highcharts v13.1.1, configuración de turnos y gestión de alumnos, secretaría y validadores).
+- **`comedor-app/`** — App Android nativa en Java con arquitectura MVVM (responsiva para celular y tablet), acceso exclusivo para **Alumno**, **Secretaría** y **Validador**.
+
+> **Proyecto base (plantilla):** Incluye datos ficticios de prueba. Para producción debes configurar tu propio dominio HTTPS, credenciales de base de datos y firma del APK.
+
+## Estructura
+
+```text
+comedor/
+├── comedor-api/
+│   ├── alumno/          # compras, comprobaciones y tickets del alumno
+│   ├── secretaria/      # acciones, registros y reportes JSON
+│   ├── validador/       # validación QR y control de entregas en comedor
+│   ├── admin/           # panel web administrador (reportes Highcharts, turnos y CRUD usuarios)
+│   ├── conexion.php     # conexión MySQL y zona horaria
+│   └── db_helper.php    # sesiones, validación y SQL preparado
+├── comedor-app/         # proyecto Android (Gradle)
+└── comedor.sql          # esquema + procedimientos + datos de prueba
+```
+
+## Requisitos
+
+- **PHP 8.2+** con extensión `mysqli` y servidor web (Apache/Nginx).
+- **MySQL 8.4 LTS** (o MariaDB 11.4 LTS).
+- **JDK 17** y **Android SDK** (Gradle 8.9 incluido en el wrapper).
+
+## Puesta en marcha
+
+### 1. Base de datos
+
+```bash
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS comedor CHARACTER SET utf8mb4;"
+mysql -u root -p comedor < comedor.sql
+```
+
+### 2. API PHP
+
+Publicar `comedor-api/` en el servidor web para que responda en `https://<host>/comedor-api/`.
+Configurar mediante variables de entorno:
+
+| Variable | Default | Descripción |
+|---|---|---|
+| `DB_HOST` | `localhost` | Host de MySQL |
+| `DB_USER` | `root` | Usuario de MySQL |
+| `DB_PASS` | *(vacío)* | Contraseña de MySQL |
+| `DB_NAME` | `comedor` | Nombre de la base de datos |
+| `APP_TIMEZONE` | `America/Lima` | Zona horaria (sincroniza PHP y MySQL) |
+
+Panel web del Administrador (reportes, configuración de turnos y gestión de usuarios): `https://<host>/comedor-api/admin/` (`index.php`).
+
+### 3. App Android
+
+Configurar la URL del servidor en `comedor-app/gradle.properties`:
+
+- **`API_BASE_URL_DEBUG`** (desarrollo, permite HTTP): `http://10.0.2.2` para emulador o `http://<IP-LAN>` para dispositivo físico.
+- **`API_BASE_URL`** (producción, exige HTTPS): `https://tu-dominio.com`.
+
+Compilar APK de prueba:
+
+```bash
+cd comedor-app
+./gradlew assembleDebug
+```
+
+### 4. Compilar Release firmado (opcional)
+
+Crear un keystore (fuera del repositorio) y definir las variables antes de compilar:
+
+```powershell
+keytool -genkeypair -v -keystore comedor.jks -alias comedor -keyalg RSA -keysize 2048 -validity 10000
+
+$env:COMEDOR_KEYSTORE = "C:\ruta\comedor.jks"
+$env:COMEDOR_STORE_PASSWORD = "tu-contraseña"
+$env:COMEDOR_KEY_PASSWORD = "tu-contraseña"
+$env:COMEDOR_KEY_ALIAS = "comedor"
+.\gradlew.bat assembleRelease
+```
+
+*(Sin estas variables, `assembleRelease` genera `app-release-unsigned.apk`).*
+
+## Usuarios de prueba
+
+| Rol | Acceso permitido | Código / DNI | Clave |
+|---|---|---|---|
+| Alumno (no becado) | Solo App Android | `0000000001` | `0000000001` |
+| Alumno (becado) | Solo App Android | `0000000002` | `0000000002` |
+| Secretaría | Solo App Android | `12345678` | `12345678` |
+| Validador | Solo App Android | `11223344` | `11223344` |
+| Administrador | Solo Panel Web | `87654321` | `87654321` |
+
+## Detalles importantes
+
+| Rol | Canal | Responsabilidades principales |
+|---|---|---|
+| **Alumno** | App Android | Consultar menús/horarios, comprar tickets y mostrar su QR (`VIGENTE`, `USADO`, `VENCIDO`). |
+| **Secretaría** | App Android | Recargar saldo, gestionar stock de becados, registrar menús y revisar historial de caja. |
+| **Validador** | App Android | Escanear QR en comedor dentro del horario vigente (sin doble uso) y ver entregas del día. |
+| **Administrador** | Panel Web | Configurar turnos/horarios, gestionar usuarios, auditar movimientos y ver reportes (`claro`/`oscuro`). |
+
+- **Turnos y ciclo de vida QR:** El Administrador configura disponibilidad y horarios (`hora_inicio`–`hora_fin`) en `/comedor-api/admin/turnos.php`. El servidor bloquea compras fuera de horario; el Validador cambia tickets `pendiente` → `usado` y los no canjeados tras `hora_fin` pasan a `vencido` sin reembolso.
+- **Auditoría y paginación:** Cada recarga, ajuste manual y compra con saldo queda registrada en `movimientos_saldo` (`/comedor-api/admin/movimientos.php` y ficha de alumno en Secretaría). Los listados web y reportes móviles usan paginación SQL.
+- **Seguridad y sesiones:** Cuentas unificadas en `usuario` con claves bcrypt (`password_hash()` / `password_verify()`), sesiones aisladas (`COMEDORAPI` / `COMEDORADMIN`), protección CSRF en web y HTTPS obligatorio en builds `release`.
+- **Video de bienvenida (opcional):** Coloca un archivo en `comedor-app/app/src/main/res/raw/introduccion.mp4` para reproducirlo en el inicio del alumno (si no existe, se oculta automáticamente).

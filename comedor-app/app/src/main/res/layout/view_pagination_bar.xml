@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="8dp">
+
+    <Button
+        android:id="@+id/btn_page_prev"
+        style="@style/ComedorButtonSecondary"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:minHeight="36dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="2dp"
+        android:text="Anterior"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/text_page_info"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:paddingHorizontal="8dp"
+        android:text="Pág. 1 de 1"
+        android:textColor="@color/textSecondary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/btn_page_next"
+        style="@style/ComedorButtonSecondary"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:minHeight="36dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="2dp"
+        android:text="Siguiente"
+        android:textSize="12sp" />
+
+</LinearLayout>
