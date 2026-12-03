@@ -116,6 +116,8 @@ function reportes_csrf_token()
 function admin_render_theme_head()
 {
     ?>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg">
     <script type="text/javascript">
     (function () {
         var stored = null;
