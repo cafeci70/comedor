@@ -23,6 +23,7 @@ import com.ejemplo.comedor.R;
 import com.ejemplo.comedor.ui.login.MainActivity;
 import com.ejemplo.comedor.databinding.ActivityMenuSecretariaBinding;
 import com.ejemplo.comedor.databinding.NavHeaderMenuSecretariaBinding;
+import com.ejemplo.comedor.ui.common.FragmentoCambiarClave;
 import com.ejemplo.comedor.ui.common.FragmentoHorario;
 import com.ejemplo.comedor.ui.secretaria.horario.FragmentoSecretariaHorario;
 import com.ejemplo.comedor.ui.secretaria.horario.FragmentoSecretariaReporteHorario;
@@ -164,6 +165,8 @@ public class MenuSecretaria extends AppCompatActivity
             cargarFragmento(new FragmentoSecretariaReporteHorario());
         } else if (id == R.id.nav_send) {
             cargarFragmento(new FragmentoHorario());
+        } else if (id == R.id.nav_cambiar_clave) {
+            cargarFragmento(new FragmentoCambiarClave());
         }
 
         binding.drawerLayout.closeDrawer(GravityCompat.START);

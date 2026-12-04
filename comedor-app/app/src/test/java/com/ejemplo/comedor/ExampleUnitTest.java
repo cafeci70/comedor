@@ -5,6 +5,7 @@ import com.android.volley.VolleyError;
 import com.ejemplo.comedor.core.network.ApiResponseParser;
 import com.ejemplo.comedor.core.network.Utf8StringRequest;
 import com.ejemplo.comedor.core.utils.NumberUtils;
+import com.ejemplo.comedor.core.utils.PasswordValidator;
 import com.ejemplo.comedor.data.model.TicketCompraEstado;
 import com.ejemplo.comedor.data.model.TurnosConfig;
 
@@ -83,5 +84,17 @@ public class ExampleUnitTest {
         TicketCompraEstado estadoCompra = TicketCompraEstado.ready(15, 5.50);
         assertEquals(5.50, estadoCompra.getPrecioTurno(), 0.001);
         assertEquals("S/ 5.50", estadoCompra.getPrecioLabel());
+    }
+
+    @Test
+    public void passwordValidator_validaCambioYRecuperacionConOtpYUnicode() {
+        assertNull(PasswordValidator.validatePasswordChange("0000000001", "Mañana#2026", "Mañana#2026"));
+        assertTrue(PasswordValidator.validatePasswordChange("123456", "12345", "12345") != null);
+        assertTrue(PasswordValidator.validatePasswordChange("123456", "NuevaClave", "OtraClave") != null);
+        assertTrue(PasswordValidator.validatePasswordChange("123456", "123456", "123456") != null);
+
+        assertNull(PasswordValidator.validateRecovery("0000000001", "482917", "ClaveSegura1", "ClaveSegura1"));
+        assertTrue(PasswordValidator.validateRecovery("0000000001", "12345", "ClaveSegura1", "ClaveSegura1") != null);
+        assertTrue(PasswordValidator.validateRecovery("0000000001", "abc123", "ClaveSegura1", "ClaveSegura1") != null);
     }
 }

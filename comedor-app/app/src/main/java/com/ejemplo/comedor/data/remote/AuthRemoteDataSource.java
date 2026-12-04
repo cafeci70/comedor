@@ -28,6 +28,8 @@ public class AuthRemoteDataSource {
 
     private static final String ENDPOINT_LOGIN = "/comedor-api/iniciar_sesion.php";
     private static final String ENDPOINT_CERRAR_SESION = "/comedor-api/cerrar_sesion.php";
+    private static final String ENDPOINT_CAMBIAR_CLAVE = "/comedor-api/cambiar_clave.php";
+    private static final String ENDPOINT_CONFIRMAR_RECUPERACION = "/comedor-api/confirmar_recuperacion.php";
 
     /**
      * Resultado crudo devuelto por el endpoint unificado {@code iniciar_sesion.php}.
@@ -187,6 +189,91 @@ public class AuthRemoteDataSource {
                     onComplete.run();
                 }
         );
+        volleyClient.enqueue(request);
+    }
+
+    /**
+     * Solicita el cambio de contraseña para la sesión móvil autenticada actual.
+     */
+    public void cambiarClave(@NonNull String claveActual,
+                             @NonNull String claveNueva,
+                             @NonNull String claveConfirmar,
+                             @Nullable Object tag,
+                             @NonNull ResultCallback<String> callback) {
+        Map<String, String> params = new HashMap<>();
+        params.put("clave_actual", claveActual);
+        params.put("clave_nueva", claveNueva);
+        params.put("clave_confirmar", claveConfirmar);
+        postPasswordOperation(
+                ENDPOINT_CAMBIAR_CLAVE,
+                params,
+                true,
+                "No se pudo actualizar la contraseña.",
+                tag,
+                callback
+        );
+    }
+
+    /**
+     * Restablece la contraseña validando un código temporal (OTP) emitido en el panel web.
+     */
+    public void confirmarRecuperacion(@NonNull String codigo,
+                                      @NonNull String otp,
+                                      @NonNull String claveNueva,
+                                      @NonNull String claveConfirmar,
+                                      @Nullable Object tag,
+                                      @NonNull ResultCallback<String> callback) {
+        Map<String, String> params = new HashMap<>();
+        params.put("codigo", codigo);
+        params.put("otp", otp);
+        params.put("clave_nueva", claveNueva);
+        params.put("clave_confirmar", claveConfirmar);
+        postPasswordOperation(
+                ENDPOINT_CONFIRMAR_RECUPERACION,
+                params,
+                false,
+                "No se pudo restablecer la contraseña.",
+                tag,
+                callback
+        );
+    }
+
+    private void postPasswordOperation(@NonNull String endpointPath,
+                                       @NonNull Map<String, String> bodyParams,
+                                       boolean detectUnauthorized,
+                                       @NonNull String errorFallback,
+                                       @Nullable Object tag,
+                                       @NonNull ResultCallback<String> callback) {
+        String url = apiConfig.endpoint(endpointPath);
+        Utf8StringRequest request = new Utf8StringRequest(
+                Request.Method.POST,
+                url,
+                response -> {
+                    String msg = ApiResponseParser.extractMessage(response, "Operación completada.");
+                    if (ApiResponseParser.isSuccessResponse(response)) {
+                        callback.onResult(Resource.success(msg));
+                    } else {
+                        callback.onResult(Resource.error(msg));
+                    }
+                },
+                error -> {
+                    if (detectUnauthorized && ApiResponseParser.isUnauthorized(error)) {
+                        callback.onResult(Resource.unauthorized("Sesión expirada. Inicia sesión nuevamente."));
+                        return;
+                    }
+                    String msg = ApiResponseParser.extractErrorMessage(error, errorFallback);
+                    callback.onResult(Resource.error(msg));
+                }
+        ) {
+            @Override
+            protected Map<String, String> getParams() {
+                return bodyParams;
+            }
+        };
+
+        if (tag != null) {
+            request.setTag(tag);
+        }
         volleyClient.enqueue(request);
     }
 

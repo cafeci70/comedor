@@ -13,7 +13,7 @@ class conexion
     {
         $host = getenv('DB_HOST') !== false ? getenv('DB_HOST') : 'localhost';
         $user = getenv('DB_USER') !== false ? getenv('DB_USER') : 'root';
-        $pass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : 'root';
+        $pass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
         $db   = getenv('DB_NAME') !== false ? getenv('DB_NAME') : 'comedor';
 
         mysqli_report(MYSQLI_REPORT_OFF);

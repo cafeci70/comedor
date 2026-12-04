@@ -73,6 +73,28 @@ function admin_ejecutar_crud_personal($role, $activeTab, $pageTitle, $scriptName
                 header('Location: ' . $scriptName . '?msg=estado');
                 exit;
             }
+        } elseif ($accion === 'generar_codigo_rec') {
+            $targetId = isset($_POST['usu_id']) ? (int) $_POST['usu_id'] : 0;
+            $objetivo = fetch_all_prepared(
+                $conn,
+                'SELECT usu_id FROM usuario WHERE usu_id = ? AND usu_rol = ? LIMIT 1',
+                'is',
+                array($targetId, $role)
+            );
+            if (empty($objetivo)) {
+                $mensajeError = 'La cuenta seleccionada no existe.';
+            } else {
+                $adminUsuId = isset($_SESSION['comedor_usu_id']) ? (int) $_SESSION['comedor_usu_id'] : null;
+                $resOtp = generar_codigo_recuperacion_usuario($conn, $targetId, $adminUsuId);
+                if (empty($resOtp['ok'])) {
+                    $mensajeError = isset($resOtp['mensaje']) ? (string) $resOtp['mensaje'] : 'No se pudo generar el código temporal.';
+                } else {
+                    admin_store_flash_otp($resOtp);
+                    $conn->close();
+                    header('Location: ' . $scriptName . '?msg=otp');
+                    exit;
+                }
+            }
         } else {
             $formData = array(
                 'usu_id' => isset($_POST['usu_id']) ? (int) $_POST['usu_id'] : 0,
@@ -253,6 +275,7 @@ function admin_ejecutar_crud_personal($role, $activeTab, $pageTitle, $scriptName
     admin_render_header($activeTab, $pageTitle);
     ?>
 
+    <?php admin_render_flash_otp_banner(); ?>
     <?php if ($mensajeOk !== '') { ?>
         <div class="admin-alert admin-alert-ok"><?php echo admin_esc($mensajeOk); ?></div>
     <?php } ?>
@@ -369,6 +392,14 @@ function admin_ejecutar_crud_personal($role, $activeTab, $pageTitle, $scriptName
                                 <td>
                                     <div class="admin-inline-actions">
                                         <a href="<?php echo admin_esc($scriptName . '?edit=' . (int) $row['usu_id']); ?>">Editar</a>
+                                        <?php if ($estaActivo) { ?>
+                                            <form method="post" action="<?php echo admin_esc($scriptName); ?>" style="margin:0;">
+                                                <input type="hidden" name="csrf" value="<?php echo admin_esc($csrfToken); ?>">
+                                                <input type="hidden" name="accion" value="generar_codigo_rec">
+                                                <input type="hidden" name="usu_id" value="<?php echo (int) $row['usu_id']; ?>">
+                                                <button type="submit" class="admin-btn admin-btn-small">Clave temp.</button>
+                                            </form>
+                                        <?php } ?>
                                         <form method="post" action="<?php echo admin_esc($scriptName); ?>" style="margin:0;">
                                             <input type="hidden" name="csrf" value="<?php echo admin_esc($csrfToken); ?>">
                                             <input type="hidden" name="accion" value="cambiar_estado">

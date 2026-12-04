@@ -277,6 +277,30 @@ INSERT INTO `movimientos_saldo` (`mov_id`, `alum_id`, `ejecutado_por_usu_id`, `m
 UNLOCK TABLES;
 
 --
+-- Table structure for table `recuperacion_claves`
+--
+
+DROP TABLE IF EXISTS `recuperacion_claves`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `recuperacion_claves` (
+  `rec_id` int(11) NOT NULL AUTO_INCREMENT,
+  `usu_id` int(11) NOT NULL,
+  `generado_por_admin_id` int(11) DEFAULT NULL,
+  `rec_codigo_hash` varchar(64) NOT NULL,
+  `rec_expira_en` datetime NOT NULL,
+  `rec_intentos` tinyint(4) NOT NULL DEFAULT 0,
+  `rec_usado_en` datetime DEFAULT NULL,
+  `rec_creado_en` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`rec_id`),
+  KEY `idx_rec_usu_estado` (`usu_id`,`rec_usado_en`,`rec_expira_en`),
+  KEY `fk_recuperacion_admin` (`generado_por_admin_id`),
+  CONSTRAINT `fk_recuperacion_usuario` FOREIGN KEY (`usu_id`) REFERENCES `usuario` (`usu_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_recuperacion_admin` FOREIGN KEY (`generado_por_admin_id`) REFERENCES `usuario` (`usu_id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Dumping events for database 'comedor'
 --
 

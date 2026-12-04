@@ -22,6 +22,7 @@ import com.ejemplo.comedor.ComedorApplication;
 import com.ejemplo.comedor.R;
 import com.ejemplo.comedor.databinding.ActivityMenuValidadorBinding;
 import com.ejemplo.comedor.databinding.NavHeaderMenuValidadorBinding;
+import com.ejemplo.comedor.ui.common.FragmentoCambiarClave;
 import com.ejemplo.comedor.ui.common.FragmentoHorario;
 import com.ejemplo.comedor.ui.login.MainActivity;
 import com.ejemplo.comedor.ui.validador.escaner.FragmentoValidadorEscaner;
@@ -152,6 +153,8 @@ public class MenuValidador extends AppCompatActivity
             cargarFragmento(new FragmentoValidadorResumen());
         } else if (id == R.id.nav_validador_horarios) {
             cargarFragmento(new FragmentoHorario());
+        } else if (id == R.id.nav_cambiar_clave) {
+            cargarFragmento(new FragmentoCambiarClave());
         }
 
         binding.drawerLayout.closeDrawer(GravityCompat.START);

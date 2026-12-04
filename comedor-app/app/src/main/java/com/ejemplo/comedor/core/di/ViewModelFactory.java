@@ -9,8 +9,10 @@ import com.ejemplo.comedor.ui.alumno.menu.AlumnoMenuViewModel;
 import com.ejemplo.comedor.ui.alumno.perfil.AlumnoPerfilViewModel;
 import com.ejemplo.comedor.ui.alumno.reporte.ReporteTicketViewModel;
 import com.ejemplo.comedor.ui.alumno.shell.MenuAlumnoViewModel;
+import com.ejemplo.comedor.ui.common.CambiarClaveViewModel;
 import com.ejemplo.comedor.ui.common.HorarioViewModel;
 import com.ejemplo.comedor.ui.login.LoginViewModel;
+import com.ejemplo.comedor.ui.login.RecuperarClaveViewModel;
 import com.ejemplo.comedor.ui.validador.escaner.ValidadorEscanerViewModel;
 import com.ejemplo.comedor.ui.validador.resumen.ValidadorResumenViewModel;
 import com.ejemplo.comedor.ui.validador.shell.MenuValidadorViewModel;
@@ -104,6 +106,12 @@ public class ViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass.isAssignableFrom(LoginViewModel.class)) {
             return (T) new LoginViewModel(appContainer.getAuthRepository());
+        }
+        if (modelClass.isAssignableFrom(RecuperarClaveViewModel.class)) {
+            return (T) new RecuperarClaveViewModel(appContainer.getAuthRepository());
+        }
+        if (modelClass.isAssignableFrom(CambiarClaveViewModel.class)) {
+            return (T) new CambiarClaveViewModel(appContainer.getAuthRepository());
         }
         if (modelClass.isAssignableFrom(MenuValidadorViewModel.class)) {
             return (T) new MenuValidadorViewModel(

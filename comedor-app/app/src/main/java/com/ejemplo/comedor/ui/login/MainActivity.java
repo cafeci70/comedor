@@ -6,6 +6,8 @@ import android.os.CountDownTimer;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -26,6 +28,18 @@ public class MainActivity extends AppCompatActivity {
     private LoginViewModel viewModel;
     private int contador = 0;
 
+    private final ActivityResultLauncher<Intent> recuperarClaveLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null && binding != null) {
+                    String codigo = result.getData().getStringExtra(RecuperarClaveActivity.EXTRA_CODIGO);
+                    if (codigo != null && !codigo.isEmpty()) {
+                        binding.textCodigo.setText(codigo);
+                        binding.textClave.setText("");
+                        binding.textClave.requestFocus();
+                    }
+                }
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -42,6 +56,12 @@ public class MainActivity extends AppCompatActivity {
                 binding.textCodigo.getText().toString(),
                 binding.textClave.getText().toString()
         ));
+
+        binding.btnOlvidasteClave.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, RecuperarClaveActivity.class);
+            intent.putExtra(RecuperarClaveActivity.EXTRA_CODIGO, binding.textCodigo.getText().toString().trim());
+            recuperarClaveLauncher.launch(intent);
+        });
 
         observeViewModel();
 

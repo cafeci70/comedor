@@ -14,6 +14,45 @@ function admin_esc($valor)
 }
 
 /**
+ * Almacena temporalmente en la sesión del administrador el resultado de un OTP generado
+ * para mostrarlo una sola vez tras la redirección POST-Redirect-GET.
+ *
+ * @param array $otpData
+ */
+function admin_store_flash_otp($otpData)
+{
+    $_SESSION['admin_flash_otp'] = array(
+        'otp' => isset($otpData['otp']) ? (string) $otpData['otp'] : '',
+        'codigo' => isset($otpData['codigo']) ? (string) $otpData['codigo'] : '',
+        'nombre' => isset($otpData['nombre']) ? (string) $otpData['nombre'] : '',
+        'expira_minutos' => isset($otpData['expira_minutos']) ? (int) $otpData['expira_minutos'] : 15,
+    );
+}
+
+/**
+ * Renderiza (y consume de la sesión) el banner destacado del código temporal de recuperación.
+ */
+function admin_render_flash_otp_banner()
+{
+    if (!isset($_GET['msg']) || $_GET['msg'] !== 'otp' || empty($_SESSION['admin_flash_otp'])) {
+        return;
+    }
+    $flash = $_SESSION['admin_flash_otp'];
+    unset($_SESSION['admin_flash_otp']);
+    if (empty($flash['otp'])) {
+        return;
+    }
+    ?>
+    <div class="admin-alert admin-alert-ok" style="line-height:1.6;">
+        <strong>Código temporal de recuperación generado para <?php echo admin_esc($flash['nombre']); ?> (<?php echo admin_esc($flash['codigo']); ?>):</strong>
+        <code style="font-size:18px;font-weight:bold;letter-spacing:2px;padding:2px 8px;margin:0 4px;background:var(--bg-surface);border:1px solid var(--alert-ok-border);border-radius:4px;"><?php echo admin_esc($flash['otp']); ?></code>
+        <br>
+        <span>Entrega este código de 6 dígitos al titular para que cambie su clave en la app (<em>¿Olvidaste tu clave?</em>). Caduca en <?php echo (int) $flash['expira_minutos']; ?> minutos y es de un solo uso.</span>
+    </div>
+    <?php
+}
+
+/**
  * Renderiza la cabecera común del Panel Web de Administrador con barra de navegación.
  *
  * @param string $activeTab Pestaña activa: 'reportes', 'alumnos' o 'secretarias'.

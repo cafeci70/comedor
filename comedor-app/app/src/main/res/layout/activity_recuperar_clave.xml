@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bgScreen"
+    android:fillViewport="true"
+    tools:context=".ui.login.RecuperarClaveActivity">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/screen_padding_horizontal"
+        android:paddingTop="@dimen/screen_padding_vertical"
+        android:paddingEnd="@dimen/screen_padding_horizontal"
+        android:paddingBottom="@dimen/screen_padding_vertical">
+
+        <LinearLayout
+            style="@style/ComedorCard"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="@dimen/content_max_width">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Recuperar contraseña"
+                android:textColor="@color/colorPrimaryDark"
+                android:textSize="@dimen/header_text_size"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="2dp"
+                android:text="Solicita un código temporal de 6 dígitos al Administrador e ingrésalo junto con tu nueva clave."
+                android:textColor="@color/textSecondary"
+                android:textSize="13sp" />
+
+            <TextView
+                style="@style/ComedorFieldLabel"
+                android:layout_marginTop="18dp"
+                android:text="Código / DNI" />
+
+            <EditText
+                android:id="@+id/input_codigo_rec"
+                style="@style/ComedorInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:hint="Ingresa tu código o DNI"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLength="20" />
+
+            <TextView
+                style="@style/ComedorFieldLabel"
+                android:layout_marginTop="@dimen/form_section_spacing"
+                android:text="Código temporal (6 dígitos)" />
+
+            <EditText
+                android:id="@+id/input_otp_rec"
+                style="@style/ComedorInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:hint="Ej. 482917"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="6" />
+
+            <TextView
+                style="@style/ComedorFieldLabel"
+                android:layout_marginTop="@dimen/form_section_spacing"
+                android:text="Nueva clave" />
+
+            <EditText
+                android:id="@+id/input_nueva_clave_rec"
+                style="@style/ComedorInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:hint="Mínimo 6 caracteres"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLength="64" />
+
+            <TextView
+                style="@style/ComedorFieldLabel"
+                android:layout_marginTop="@dimen/form_section_spacing"
+                android:text="Confirmar nueva clave" />
+
+            <EditText
+                android:id="@+id/input_confirmar_clave_rec"
+                style="@style/ComedorInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:hint="Repite la nueva clave"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLength="64" />
+
+            <Button
+                android:id="@+id/btn_restablecer_clave"
+                style="@style/ComedorButtonPrimary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Restablecer clave" />
+
+            <Button
+                android:id="@+id/btn_volver_login"
+                style="@style/ComedorButtonSecondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Volver al inicio de sesión" />
+
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</ScrollView>

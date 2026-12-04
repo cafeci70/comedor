@@ -825,3 +825,103 @@ function qr_verify_dynamic_signature($compId, $turno, $token, $slot, $signature,
 
     return 'ok';
 }
+
+/**
+ * Valida la política mínima de contraseña para usuarios de la app móvil.
+ *
+ * @param string $password
+ * @param int $minLen
+ * @param int $maxLen
+ * @return string|null Mensaje de error si incumple o null si es válida
+ */
+function validate_password_policy($password, $minLen = 6, $maxLen = 64)
+{
+    $len = utf8_len((string) $password);
+    if ($len < $minLen) {
+        return 'La clave debe tener al menos ' . (int) $minLen . ' caracteres.';
+    }
+    if ($len > $maxLen) {
+        return 'La clave no puede superar los ' . (int) $maxLen . ' caracteres.';
+    }
+    return null;
+}
+
+/**
+ * Emite un código temporal de recuperación (OTP de 6 dígitos, un solo uso) para una cuenta
+ * móvil activa e invalida códigos pendientes anteriores.
+ *
+ * @param mysqli $conn
+ * @param int $targetUsuId
+ * @param int|null $adminUsuId
+ * @param int $ttlMinutes
+ * @return array{ok:bool,mensaje?:string,otp?:string,codigo?:string,nombre?:string,rol?:string,expira_minutos?:int}
+ */
+function generar_codigo_recuperacion_usuario($conn, $targetUsuId, $adminUsuId = null, $ttlMinutes = 15)
+{
+    $targetId = (int) $targetUsuId;
+    $ttl = max(5, min(60, (int) $ttlMinutes));
+
+    if (!$conn->begin_transaction()) {
+        return array('ok' => false, 'mensaje' => 'No se pudo iniciar la generación del código temporal.');
+    }
+
+    try {
+        $rows = fetch_all_prepared(
+            $conn,
+            "SELECT usu_id, usu_nombre, usu_apellido, usu_codigo_dni, usu_rol, usu_estado
+             FROM usuario
+             WHERE usu_id = ?
+             LIMIT 1
+             FOR UPDATE",
+            'i',
+            array($targetId)
+        );
+
+        if (empty($rows)) {
+            $conn->rollback();
+            return array('ok' => false, 'mensaje' => 'La cuenta seleccionada no existe.');
+        }
+
+        $usu = $rows[0];
+        if (!in_array($usu['usu_rol'], array('alumno', 'secretaria', 'validador'), true)) {
+            $conn->rollback();
+            return array('ok' => false, 'mensaje' => 'Solo se generan códigos para cuentas de la app móvil.');
+        }
+        if ($usu['usu_estado'] !== 'activo') {
+            $conn->rollback();
+            return array('ok' => false, 'mensaje' => 'Activa la cuenta antes de generar un código temporal.');
+        }
+
+        execute_prepared(
+            $conn,
+            'UPDATE recuperacion_claves SET rec_usado_en = NOW() WHERE usu_id = ? AND rec_usado_en IS NULL',
+            'i',
+            array($targetId)
+        );
+
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $otpHash = hash('sha256', $otp);
+        $adminIdParam = ($adminUsuId !== null && (int) $adminUsuId > 0) ? (int) $adminUsuId : null;
+
+        execute_prepared(
+            $conn,
+            'INSERT INTO recuperacion_claves (usu_id, generado_por_admin_id, rec_codigo_hash, rec_expira_en)
+             VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE))',
+            'iisi',
+            array($targetId, $adminIdParam, $otpHash, $ttl)
+        );
+
+        $conn->commit();
+        return array(
+            'ok' => true,
+            'otp' => $otp,
+            'codigo' => (string) $usu['usu_codigo_dni'],
+            'nombre' => trim($usu['usu_nombre'] . ' ' . $usu['usu_apellido']),
+            'rol' => (string) $usu['usu_rol'],
+            'expira_minutos' => $ttl,
+        );
+    } catch (Throwable $e) {
+        @$conn->rollback();
+        return array('ok' => false, 'mensaje' => 'No se pudo generar el código temporal en este momento.');
+    }
+}

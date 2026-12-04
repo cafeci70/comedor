@@ -35,6 +35,12 @@
             android:exported="false"
             android:theme="@style/AppTheme.NoActionBar" />
         <activity
+            android:name=".ui.login.RecuperarClaveActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:parentActivityName=".ui.login.MainActivity"
+            android:theme="@style/AppTheme.Login" />
+        <activity
             android:name=".ui.login.MainActivity"
             android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="true"

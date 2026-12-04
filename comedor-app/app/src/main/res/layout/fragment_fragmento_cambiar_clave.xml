@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bgScreen"
+    android:orientation="vertical"
+    tools:context=".ui.common.FragmentoCambiarClave">
+
+    <TextView
+        style="@style/ComedorSectionHeader"
+        android:text="Cambiar contraseña" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/screen_padding_horizontal"
+            android:paddingTop="@dimen/screen_padding_vertical"
+            android:paddingEnd="@dimen/screen_padding_horizontal"
+            android:paddingBottom="@dimen/screen_padding_vertical">
+
+            <LinearLayout
+                style="@style/ComedorCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="@dimen/content_max_width">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Actualiza tu clave de acceso (mínimo 6 caracteres)."
+                    android:textColor="@color/textSecondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    style="@style/ComedorFieldLabel"
+                    android:layout_marginTop="16dp"
+                    android:text="Clave actual" />
+
+                <EditText
+                    android:id="@+id/input_clave_actual"
+                    style="@style/ComedorInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:hint="Ingresa tu clave actual"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword"
+                    android:maxLength="64" />
+
+                <TextView
+                    style="@style/ComedorFieldLabel"
+                    android:layout_marginTop="@dimen/form_section_spacing"
+                    android:text="Nueva clave" />
+
+                <EditText
+                    android:id="@+id/input_clave_nueva"
+                    style="@style/ComedorInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:hint="Mínimo 6 caracteres"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword"
+                    android:maxLength="64" />
+
+                <TextView
+                    style="@style/ComedorFieldLabel"
+                    android:layout_marginTop="@dimen/form_section_spacing"
+                    android:text="Confirmar nueva clave" />
+
+                <EditText
+                    android:id="@+id/input_clave_confirmar"
+                    style="@style/ComedorInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:hint="Repite la nueva clave"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword"
+                    android:maxLength="64" />
+
+                <Button
+                    android:id="@+id/btn_guardar_clave"
+                    style="@style/ComedorButtonPrimary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="Guardar nueva clave" />
+
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </ScrollView>
+
+</LinearLayout>

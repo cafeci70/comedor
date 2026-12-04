@@ -70,6 +70,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: alumnos.php?msg=estado');
             exit;
         }
+    } elseif ($accion === 'generar_codigo_rec') {
+        $targetId = isset($_POST['alum_id']) ? (int) $_POST['alum_id'] : 0;
+        $objetivo = fetch_all_prepared(
+            $conn,
+            "SELECT a.usu_id
+             FROM alumnos a
+             INNER JOIN usuario u ON u.usu_id = a.usu_id
+             WHERE a.alum_id = ? AND u.usu_rol = 'alumno'
+             LIMIT 1",
+            'i',
+            array($targetId)
+        );
+        if (empty($objetivo)) {
+            $mensajeError = 'El alumno seleccionado no existe.';
+        } else {
+            $adminUsuId = isset($_SESSION['comedor_usu_id']) ? (int) $_SESSION['comedor_usu_id'] : null;
+            $resOtp = generar_codigo_recuperacion_usuario($conn, (int) $objetivo[0]['usu_id'], $adminUsuId);
+            if (empty($resOtp['ok'])) {
+                $mensajeError = isset($resOtp['mensaje']) ? (string) $resOtp['mensaje'] : 'No se pudo generar el código temporal.';
+            } else {
+                admin_store_flash_otp($resOtp);
+                $conn->close();
+                header('Location: alumnos.php?msg=otp');
+                exit;
+            }
+        }
     } else {
         $formData = array(
             'alum_id' => isset($_POST['alum_id']) ? (int) $_POST['alum_id'] : 0,
@@ -313,6 +339,7 @@ $csrfToken = reportes_csrf_token();
 admin_render_header('alumnos', 'Panel Administrador - Alumnos');
 ?>
 
+<?php admin_render_flash_otp_banner(); ?>
 <?php if ($mensajeOk !== '') { ?>
     <div class="admin-alert admin-alert-ok"><?php echo admin_esc($mensajeOk); ?></div>
 <?php } ?>
@@ -451,6 +478,14 @@ admin_render_header('alumnos', 'Panel Administrador - Alumnos');
                                 <div class="admin-inline-actions">
                                     <a href="alumnos.php?edit=<?php echo (int) $row['alum_id']; ?>">Editar</a>
                                     <a href="movimientos.php?q=<?php echo urlencode((string) $row['alum_codigo']); ?>">Saldo</a>
+                                    <?php if ($estaActivo) { ?>
+                                        <form method="post" action="alumnos.php" style="margin:0;">
+                                            <input type="hidden" name="csrf" value="<?php echo admin_esc($csrfToken); ?>">
+                                            <input type="hidden" name="accion" value="generar_codigo_rec">
+                                            <input type="hidden" name="alum_id" value="<?php echo (int) $row['alum_id']; ?>">
+                                            <button type="submit" class="admin-btn admin-btn-small">Clave temp.</button>
+                                        </form>
+                                    <?php } ?>
                                     <form method="post" action="alumnos.php" style="margin:0;">
                                         <input type="hidden" name="csrf" value="<?php echo admin_esc($csrfToken); ?>">
                                         <input type="hidden" name="accion" value="cambiar_estado">

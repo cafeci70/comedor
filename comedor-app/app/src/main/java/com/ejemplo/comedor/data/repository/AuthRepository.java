@@ -82,6 +82,29 @@ public class AuthRepository {
     }
 
     /**
+     * Cambia la contraseña del usuario actualmente autenticado.
+     */
+    public void cambiarClave(@NonNull String claveActual,
+                             @NonNull String claveNueva,
+                             @NonNull String claveConfirmar,
+                             @Nullable Object tag,
+                             @NonNull ResultCallback<String> callback) {
+        remoteDataSource.cambiarClave(claveActual, claveNueva, claveConfirmar, tag, callback);
+    }
+
+    /**
+     * Restablece la contraseña olvidada validando un código temporal generado por el Administrador.
+     */
+    public void confirmarRecuperacion(@NonNull String codigo,
+                                      @NonNull String otp,
+                                      @NonNull String claveNueva,
+                                      @NonNull String claveConfirmar,
+                                      @Nullable Object tag,
+                                      @NonNull ResultCallback<String> callback) {
+        remoteDataSource.confirmarRecuperacion(codigo, otp, claveNueva, claveConfirmar, tag, callback);
+    }
+
+    /**
      * Cancela las peticiones pendientes asociadas a la etiqueta indicada.
      */
     public void cancelRequests(@NonNull Object tag) {

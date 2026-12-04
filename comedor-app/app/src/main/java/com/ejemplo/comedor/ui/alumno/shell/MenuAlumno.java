@@ -30,6 +30,7 @@ import com.ejemplo.comedor.ui.alumno.inicio.FragmentoAlumnoInicio;
 import com.ejemplo.comedor.ui.alumno.menu.FragmentoAlumnoMenu;
 import com.ejemplo.comedor.ui.alumno.perfil.FragmentoAlumnoPerfil;
 import com.ejemplo.comedor.ui.alumno.reglamento.FragmentoAlumnoReglamento;
+import com.ejemplo.comedor.ui.common.FragmentoCambiarClave;
 import com.ejemplo.comedor.ui.common.FragmentoHorario;
 import com.google.android.material.navigation.NavigationView;
 
@@ -203,6 +204,8 @@ public class MenuAlumno extends AppCompatActivity
             cargarFragmento(new FragmentoAlumnoReglamento());
         } else if (id == R.id.nav_send) {
             cargarFragmento(new FragmentoHorario());
+        } else if (id == R.id.nav_cambiar_clave) {
+            cargarFragmento(new FragmentoCambiarClave());
         }
 
         binding.drawerLayout.closeDrawer(GravityCompat.START);
