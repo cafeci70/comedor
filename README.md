@@ -51,6 +51,11 @@ Configurar mediante variables de entorno:
 | `APP_TIMEZONE` | `America/Lima` | Zona horaria (sincroniza PHP y MySQL) |
 | `APP_QR_SECRET` | *(clave plantilla local)* | Secreto HMAC-SHA256 para firmar QR dinámicos temporales |
 
+Configura estas variables en el entorno de tu servidor web, PHP-FPM, sistema operativo o contenedor según tu plataforma:
+- **`DB_PASS`:** déjala vacía solo si tu instancia local de MySQL no utiliza contraseña; en entornos con clave asignada (locales o producción), define aquí la contraseña correspondiente.
+- **`APP_QR_SECRET`:** en producción debes reemplazarla por una clave secreta propia, larga y aleatoria (no mantengas la clave por defecto de plantilla).
+- **`APP_TIMEZONE`:** ajústala si operas en otro huso horario para mantener sincronizados PHP y MySQL.
+
 Panel web del Administrador (reportes, configuración de turnos y gestión de usuarios): `https://<host>/comedor-api/admin/` (`index.php`).
 
 ### 3. App Android
@@ -93,16 +98,16 @@ $env:COMEDOR_KEY_ALIAS = "comedor"
 | Validador | Solo App Android | `11223344` | `11223344` |
 | Administrador | Solo Panel Web | `87654321` | `87654321` |
 
-## Detalles importantes
+## Funcionamiento y seguridad
 
 | Rol | Canal | Responsabilidades principales |
 |---|---|---|
-| **Alumno** | App Android | Consultar menús/horarios, comprar tickets y mostrar su QR (`VIGENTE`, `USADO`, `VENCIDO`). |
-| **Secretaría** | App Android | Recargar saldo, gestionar stock de becados, registrar menús y revisar historial de caja. |
-| **Validador** | App Android | Escanear QR en comedor dentro del horario vigente (sin doble uso) y ver entregas del día. |
-| **Administrador** | Panel Web | Configurar turnos/horarios, gestionar usuarios, auditar movimientos y ver reportes (`claro`/`oscuro`). |
+| **Alumno** | App Android | Consultar menús, horarios y tarifas, comprar tickets, mostrar su QR dinámico (`VIGENTE`, `USADO`, `VENCIDO`) y cambiar/recuperar su clave. |
+| **Secretaría** | App Android | Recargar y ajustar saldo decimal (`DECIMAL(10,2)`), gestionar stock de becados, registrar menús, ver historial de caja y cambiar/recuperar su clave. |
+| **Validador** | App Android | Validar QR dinámico anti-captura (con respaldo manual por código) dentro del horario vigente, revisar entregas del día y cambiar/recuperar su clave. |
+| **Administrador** | Panel Web | Configurar turnos, horarios y tarifas decimales, gestionar usuarios, emitir códigos OTP temporales, auditar movimientos y ver reportes (`claro`/`oscuro`). |
 
-- **Turnos y ciclo de vida QR:** El Administrador configura disponibilidad y horarios (`hora_inicio`–`hora_fin`) en `/comedor-api/admin/turnos.php`. El servidor bloquea compras fuera de horario; el Validador cambia tickets `pendiente` → `usado` y los no canjeados tras `hora_fin` pasan a `vencido` sin reembolso.
-- **Auditoría y paginación:** Cada recarga, ajuste manual y compra con saldo queda registrada en `movimientos_saldo` (`/comedor-api/admin/movimientos.php` y ficha de alumno en Secretaría). Los listados web y reportes móviles usan paginación SQL.
-- **Seguridad y sesiones:** Cuentas unificadas en `usuario` con claves bcrypt (`password_hash()` / `password_verify()`), sesiones aisladas (`COMEDORAPI` / `COMEDORADMIN`), protección CSRF en web y HTTPS obligatorio en builds `release`.
+- **Turnos, tarifas y QR dinámico:** El Administrador configura disponibilidad, horarios (`hora_inicio`–`hora_fin`) y precios en soles (`DECIMAL(10,2)`) desde `/comedor-api/admin/turnos.php`. Los tickets vigentes emiten un QR dinámico firmado con HMAC-SHA256 que rota automáticamente (`QR_EXPIRADO_CAPTURA` ante capturas desactualizadas); el Validador cambia `pendiente` → `usado` y los tickets no canjeados tras `hora_fin` pasan a `vencido` sin reembolso.
+- **Auditoría y paginación:** Cada recarga, ajuste manual y compra con saldo queda registrada en `movimientos_saldo` (`/comedor-api/admin/movimientos.php` y ficha del alumno en Secretaría). Los listados web y reportes móviles usan paginación SQL.
+- **Claves, sesiones y endurecimiento HTTP:** Cuentas unificadas en `usuario` con claves `bcrypt` (`password_hash()` / `password_verify()`), cambio de contraseña propio desde la app, recuperación mediante OTP temporal de un solo uso (6 dígitos, 15 min) emitido en el panel web, sesiones aisladas (`COMEDORAPI` / `COMEDORADMIN`), protección CSRF, cabeceras defensivas (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `CSP`), validación estricta de método (`GET`/`POST`), codificación UTF-8 sin BOM (`utf8mb4_unicode_ci`) y HTTPS obligatorio en builds `release`.
 - **Video de bienvenida (opcional):** Coloca un archivo en `comedor-app/app/src/main/res/raw/introduccion.mp4` para reproducirlo en el inicio del alumno (si no existe, se oculta automáticamente).
