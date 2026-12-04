@@ -112,6 +112,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:hint="Ej. 0000000001 o token"
+                    android:importantForAutofill="no"
                     android:inputType="text"
                     android:maxLength="64" />
 

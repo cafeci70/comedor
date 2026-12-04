@@ -1,5 +1,6 @@
 package com.ejemplo.comedor.ui.alumno.inicio;
 
+import android.annotation.SuppressLint;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -34,6 +35,7 @@ public class FragmentoAlumnoInicio extends Fragment {
         return binding.getRoot();
     }
 
+    @SuppressLint("DiscouragedApi")
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);

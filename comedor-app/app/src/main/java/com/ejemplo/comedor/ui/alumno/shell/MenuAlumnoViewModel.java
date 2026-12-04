@@ -95,7 +95,7 @@ public class MenuAlumnoViewModel extends ViewModel {
             return;
         }
         isPolling = true;
-        pollFuture = scheduler.scheduleAtFixedRate(
+        pollFuture = scheduler.scheduleWithFixedDelay(
                 () -> appExecutors.mainThread().execute(this::consultarSaldoActual),
                 0L,
                 POLL_INTERVAL_MS,

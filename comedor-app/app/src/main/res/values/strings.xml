@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Tickets Comedor</string>
-    <string name="acerca_de_texto">Tickets Comedor - proyecto base para la venta de tickets de desayuno, almuerzo y cena.</string>
 
     <string name="title_activity_menu_alumno">Menu principal</string>
     <string name="navigation_drawer_open">Abrir navegacion</string>
@@ -12,7 +11,6 @@
     <string name="action_settings">Cerrar sesion</string>
 
 
-    <string name="title_activity_menu_nutricionista">Menu principal</string>
     <string name="title_activity_menu_secretaria">Menu principal</string>
     <string name="title_activity_menu_validador">Validación de Comedor</string>
     <string name="sesion_invalida">SESIÓN INVÁLIDA</string>
@@ -21,4 +19,5 @@
     <string name="sin_stock">SIN STOCK</string>
     <string name="btn_comprar">Comprar</string>
     <string name="no_existe">NO EXISTE</string>
+    <string name="title_horario_atencion">Horario de atención</string>
 </resources>

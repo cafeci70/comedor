@@ -92,6 +92,7 @@
                         android:layout_height="wrap_content"
                         android:enabled="false"
                         android:gravity="center"
+                        android:importantForAutofill="no"
                         android:inputType="none"
                         android:paddingVertical="8dp"
                         android:text="1" />
@@ -122,6 +123,7 @@
                         android:layout_height="wrap_content"
                         android:enabled="false"
                         android:gravity="center"
+                        android:importantForAutofill="no"
                         android:inputType="none"
                         android:paddingVertical="8dp"
                         android:text="1.00"

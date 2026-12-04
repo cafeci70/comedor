@@ -1,64 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bgScreen"
-    android:fillViewport="true"
+    android:orientation="vertical"
     tools:context=".ui.common.FragmentoHorario">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <TextView
+        style="@style/ComedorSectionHeader"
+        android:text="@string/title_horario_atencion" />
+
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="@dimen/screen_padding_horizontal"
-        android:paddingTop="@dimen/screen_padding_vertical"
-        android:paddingEnd="@dimen/screen_padding_horizontal"
-        android:paddingBottom="@dimen/screen_padding_vertical">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-        <LinearLayout
-            style="@style/ComedorCard"
-            android:layout_width="0dp"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="14dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintWidth_max="@dimen/content_max_width">
+            android:paddingStart="@dimen/screen_padding_horizontal"
+            android:paddingTop="@dimen/screen_padding_vertical"
+            android:paddingEnd="@dimen/screen_padding_horizontal"
+            android:paddingBottom="@dimen/screen_padding_vertical">
 
-            <TextView
-                style="@style/ComedorFieldLabel"
-                android:text="Horarios vigentes configurados" />
-
-            <TextView
-                android:id="@+id/text_horarios_turnos"
-                android:layout_width="match_parent"
+            <LinearLayout
+                style="@style/ComedorCard"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:lineSpacingExtra="4dp"
-                android:text="Cargando horarios..."
-                android:textColor="@color/textPrimary"
-                android:textSize="14sp" />
+                android:orientation="vertical"
+                android:padding="14dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="@dimen/content_max_width">
 
-            <View style="@style/ComedorDivider" />
+                <TextView
+                    style="@style/ComedorFieldLabel"
+                    android:text="Horarios vigentes configurados" />
 
-            <TextView
-                style="@style/ComedorFieldLabel"
-                android:text="Reglas de atención" />
+                <TextView
+                    android:id="@+id/text_horarios_turnos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="4dp"
+                    android:text="Cargando horarios..."
+                    android:textColor="@color/textPrimary"
+                    android:textSize="14sp" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:lineSpacingExtra="4dp"
-                android:text="• Los horarios y la disponibilidad de cada turno se actualizan desde el panel de Administración.\n• Solo puedes comprar y canjear tickets antes de la hora de cierre del turno.\n• Los tickets no canjeados dentro del horario pasan automáticamente a estado VENCIDO sin reembolso."
-                android:textColor="@color/textSecondary"
-                android:textSize="13sp" />
+                <View style="@style/ComedorDivider" />
 
-        </LinearLayout>
+                <TextView
+                    style="@style/ComedorFieldLabel"
+                    android:text="Reglas de atención" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="4dp"
+                    android:text="• Los horarios y la disponibilidad de cada turno se actualizan desde el panel de Administración.\n• Solo puedes comprar y canjear tickets antes de la hora de cierre del turno.\n• Los tickets no canjeados dentro del horario pasan automáticamente a estado VENCIDO sin reembolso."
+                    android:textColor="@color/textSecondary"
+                    android:textSize="13sp" />
 
-</ScrollView>
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </ScrollView>
+
+</LinearLayout>
