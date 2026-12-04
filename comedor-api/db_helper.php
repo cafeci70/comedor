@@ -341,6 +341,7 @@ function send_json($data, $statusCode = 200)
     if (!headers_sent()) {
         http_response_code($statusCode);
         header('Content-Type: application/json; charset=utf-8');
+        header('X-Content-Type-Options: nosniff');
     }
     $json = json_encode($data, JSON_UNESCAPED_UNICODE);
     if ($json === false) {
@@ -400,6 +401,33 @@ function require_int_param($method, $key)
         send_json_error("El parámetro '$key' debe ser un número entero válido", 400);
     }
     return (int) $val;
+}
+
+/**
+ * Lee y valida un parámetro numérico decimal con hasta 2 decimales (acepta '.' o ',').
+ *
+ * @param string $method 'GET' o 'POST'
+ * @param string $key
+ * @return float
+ */
+function require_decimal_param($method, $key)
+{
+    $raw = str_replace(',', '.', require_param($method, $key));
+    if (!preg_match('/^-?\d+(?:\.\d{1,2})?$/', $raw)) {
+        send_json_error("El parámetro '$key' debe ser un monto decimal válido de hasta 2 decimales", 400);
+    }
+    return round((float) $raw, 2);
+}
+
+/**
+ * Formatea un valor monetario decimal con exactamente 2 decimales usando punto como separador.
+ *
+ * @param mixed $value
+ * @return string
+ */
+function format_money_decimal($value)
+{
+    return number_format(round((float) $value, 2), 2, '.', '');
 }
 
 /**
@@ -697,4 +725,103 @@ function utf8_ucfirst($text)
         return mb_strtoupper(mb_substr($str, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($str, 1, null, 'UTF-8');
     }
     return ucfirst($str);
+}
+
+/**
+ * Devuelve la clave HMAC usada para firmar QR dinámicos temporales.
+ * En producción debe definirse mediante la variable de entorno APP_QR_SECRET.
+ *
+ * @return string
+ */
+function qr_hmac_secret()
+{
+    $env = getenv('APP_QR_SECRET');
+    if ($env !== false && trim((string) $env) !== '') {
+        return trim((string) $env);
+    }
+    return 'comedor-unap-hmac-qr-secret-2026';
+}
+
+/**
+ * Calcula la ventana temporal discreta para rotación automática de QR dinámicos.
+ *
+ * @param int|null $timestamp
+ * @param int $slotSeconds
+ * @return int
+ */
+function qr_time_slot($timestamp = null, $slotSeconds = 60)
+{
+    $ts = $timestamp !== null ? (int) $timestamp : time();
+    $step = max(10, (int) $slotSeconds);
+    return (int) floor($ts / $step);
+}
+
+/**
+ * Genera la firma HMAC-SHA256 truncada (12 hex) que vincula ticket, turno, token y ventana temporal.
+ *
+ * @param int $compId
+ * @param string $turno
+ * @param string $token
+ * @param int $slot
+ * @return string
+ */
+function qr_compute_signature($compId, $turno, $token, $slot)
+{
+    $canonical = ((int) $compId) . '|' . strtolower(trim((string) $turno)) . '|' . trim((string) $token) . '|' . ((int) $slot);
+    return substr(hash_hmac('sha256', $canonical, qr_hmac_secret()), 0, 12);
+}
+
+/**
+ * Construye el payload QR dinámico firmado válido durante la ventana temporal actual.
+ *
+ * @param int $compId
+ * @param string $turno
+ * @param string $token
+ * @param int|null $timestamp
+ * @param int $slotSeconds
+ * @return string
+ */
+function qr_build_dynamic_payload($compId, $turno, $token, $timestamp = null, $slotSeconds = 60)
+{
+    $slot = qr_time_slot($timestamp, $slotSeconds);
+    $sig = qr_compute_signature($compId, $turno, $token, $slot);
+    return 'TICKET:' . ((int) $compId)
+        . '|TIPO:' . strtoupper(trim((string) $turno))
+        . '|TOKEN:' . trim((string) $token)
+        . '|TS:' . $slot
+        . '|SIG:' . $sig;
+}
+
+/**
+ * Verifica la autenticidad criptográfica y vigencia temporal de un payload QR dinámico.
+ *
+ * @param int $compId
+ * @param string $turno
+ * @param string $token
+ * @param int $slot
+ * @param string $signature
+ * @param int $toleranceSlots Margen de tolerancia en ventanas hacia atrás/adelante
+ * @param int|null $nowTimestamp
+ * @param int $slotSeconds
+ * @return string 'ok' | 'expirado' | 'invalido'
+ */
+function qr_verify_dynamic_signature($compId, $turno, $token, $slot, $signature, $toleranceSlots = 1, $nowTimestamp = null, $slotSeconds = 60)
+{
+    $sigNorm = strtolower(trim((string) $signature));
+    $slotInt = (int) $slot;
+    if ($slotInt <= 0 || !preg_match('/^[0-9a-f]{12}$/', $sigNorm)) {
+        return 'invalido';
+    }
+
+    $esperada = qr_compute_signature($compId, $turno, $token, $slotInt);
+    if (!hash_equals($esperada, $sigNorm)) {
+        return 'invalido';
+    }
+
+    $currentSlot = qr_time_slot($nowTimestamp, $slotSeconds);
+    if (abs($currentSlot - $slotInt) > max(0, (int) $toleranceSlots)) {
+        return 'expirado';
+    }
+
+    return 'ok';
 }

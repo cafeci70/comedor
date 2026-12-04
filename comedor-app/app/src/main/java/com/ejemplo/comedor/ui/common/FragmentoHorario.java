@@ -59,10 +59,11 @@ public class FragmentoHorario extends Fragment {
 
     @NonNull
     private String formatTurno(@NonNull String nombre, @NonNull TurnosConfig.TurnoEstado estado) {
+        String precio = estado.getPrecio() > 0 ? " · Tarifa: " + estado.getPrecioLabel() : "";
         if (!estado.isHabilitado()) {
-            return nombre + ": Deshabilitado (" + estado.getMotivoOrDefault() + ")";
+            return nombre + ": Deshabilitado (" + estado.getMotivoOrDefault() + ")" + precio;
         }
-        return nombre + ": " + estado.getHorarioLabel();
+        return nombre + ": " + estado.getHorarioLabel() + precio;
     }
 
     @Override

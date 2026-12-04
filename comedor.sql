@@ -40,7 +40,7 @@ CREATE TABLE `alumnos` (
   `alum_codigo` varchar(20) NOT NULL,
   `alum_correo` varchar(100) DEFAULT NULL,
   `alum_celular` varchar(11) DEFAULT NULL,
-  `alum_saldo` int(11) NOT NULL DEFAULT 0,
+  `alum_saldo` decimal(10,2) NOT NULL DEFAULT 0.00,
   `alum_beca` enum('si','no') NOT NULL DEFAULT 'no',
   PRIMARY KEY (`alum_id`),
   UNIQUE KEY `uk_alumnos_usuario` (`usu_id`),
@@ -57,8 +57,8 @@ CREATE TABLE `alumnos` (
 LOCK TABLES `alumnos` WRITE;
 /*!40000 ALTER TABLE `alumnos` DISABLE KEYS */;
 INSERT INTO `alumnos` (`alum_id`, `usu_id`, `alum_nombres`, `alum_apellido_pa`, `alum_apellido_ma`, `alum_codigo`, `alum_correo`, `alum_celular`, `alum_saldo`, `alum_beca`) VALUES
-(1, 3, 'Ana', 'Perez', 'Lopez', '0000000001', 'ana.perez@example.com', '900000001', 10, 'no'),
-(2, 4, 'Luis', 'Torres', 'Quispe', '0000000002', 'luis.torres@example.com', '900000004', 0, 'si');
+(1, 3, 'Ana', 'Perez', 'Lopez', '0000000001', 'ana.perez@example.com', '900000001', 10.00, 'no'),
+(2, 4, 'Luis', 'Torres', 'Quispe', '0000000002', 'luis.torres@example.com', '900000004', 0.00, 'si');
 /*!40000 ALTER TABLE `alumnos` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -161,6 +161,7 @@ CREATE TABLE `configuracion_turnos` (
   `habilitado` enum('si','no') NOT NULL DEFAULT 'si',
   `hora_inicio` time NOT NULL DEFAULT '07:00:00',
   `hora_fin` time NOT NULL DEFAULT '20:30:00',
+  `precio` decimal(10,2) NOT NULL DEFAULT 5.00,
   `motivo` varchar(150) DEFAULT NULL,
   `actualizado_en` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`turno`)
@@ -169,10 +170,10 @@ CREATE TABLE `configuracion_turnos` (
 
 LOCK TABLES `configuracion_turnos` WRITE;
 /*!40000 ALTER TABLE `configuracion_turnos` DISABLE KEYS */;
-INSERT INTO `configuracion_turnos` (`turno`, `habilitado`, `hora_inicio`, `hora_fin`, `motivo`) VALUES
-('desayuno', 'si', '07:00:00', '09:30:00', NULL),
-('almuerzo', 'si', '12:00:00', '14:30:00', NULL),
-('cena', 'si', '18:00:00', '20:30:00', NULL);
+INSERT INTO `configuracion_turnos` (`turno`, `habilitado`, `hora_inicio`, `hora_fin`, `precio`, `motivo`) VALUES
+('desayuno', 'si', '07:00:00', '09:30:00', 2.50, NULL),
+('almuerzo', 'si', '12:00:00', '14:30:00', 5.00, NULL),
+('cena', 'si', '18:00:00', '20:30:00', 4.00, NULL);
 /*!40000 ALTER TABLE `configuracion_turnos` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -253,9 +254,9 @@ CREATE TABLE `movimientos_saldo` (
   `alum_id` int(11) NOT NULL,
   `ejecutado_por_usu_id` int(11) DEFAULT NULL,
   `mov_tipo` enum('recarga','ajuste_manual','compra_desayuno','compra_almuerzo','compra_cena') NOT NULL,
-  `mov_monto` int(11) NOT NULL,
-  `mov_saldo_anterior` int(11) NOT NULL,
-  `mov_saldo_nuevo` int(11) NOT NULL,
+  `mov_monto` decimal(10,2) NOT NULL,
+  `mov_saldo_anterior` decimal(10,2) NOT NULL,
+  `mov_saldo_nuevo` decimal(10,2) NOT NULL,
   `mov_observacion` varchar(200) DEFAULT NULL,
   `mov_fecha` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`mov_id`),
@@ -271,7 +272,7 @@ CREATE TABLE `movimientos_saldo` (
 LOCK TABLES `movimientos_saldo` WRITE;
 /*!40000 ALTER TABLE `movimientos_saldo` DISABLE KEYS */;
 INSERT INTO `movimientos_saldo` (`mov_id`, `alum_id`, `ejecutado_por_usu_id`, `mov_tipo`, `mov_monto`, `mov_saldo_anterior`, `mov_saldo_nuevo`, `mov_observacion`) VALUES
-(1, 1, 1, 'recarga', 10, 0, 10, 'Saldo inicial de prueba en caja');
+(1, 1, 1, 'recarga', 10.00, 0.00, 10.00, 'Saldo inicial de prueba en caja');
 /*!40000 ALTER TABLE `movimientos_saldo` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -524,9 +525,9 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=CURRENT_USER PROCEDURE `editar_menu`(IN `fecha` DATE, IN `desayuno` VARCHAR(100), IN `almen` VARCHAR(100),
- IN `almpostre` VARCHAR(100), IN `almuerzo` VARCHAR(100), IN `almbeb` VARCHAR(100), 
- IN `cenaen` VARCHAR(100), IN `cenapos` VARCHAR(100), IN `cena` VARCHAR(100), IN `cenabeb` VARCHAR(100), in menuid int)
+CREATE DEFINER=CURRENT_USER PROCEDURE `editar_menu`(IN `fecha` DATE, IN `desayuno` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `almen` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+ IN `almpostre` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `almuerzo` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `almbeb` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+ IN `cenaen` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `cenapos` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `cena` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `cenabeb` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, in menuid int)
 BEGIN
 UPDATE `menu`
 SET
@@ -558,12 +559,14 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=CURRENT_USER PROCEDURE `generar_recarga`(IN `alumcod` VARCHAR(20), IN `recarga` INT, IN `ejecutor_usu_id` INT)
+CREATE DEFINER=CURRENT_USER PROCEDURE `generar_recarga`(IN `alumcod` VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `recarga` DECIMAL(10,2), IN `ejecutor_usu_id` INT)
 BEGIN
 declare idal int default null;
 declare es_becado char(5) default null;
 declare estado_usu varchar(15) default null;
-declare saldo_anterior int default 0;
+declare saldo_anterior decimal(10,2) default 0.00;
+declare recarga_norm decimal(10,2) default 0.00;
+declare saldo_nuevo decimal(10,2) default 0.00;
 declare continue handler for not found begin end;
 declare exit handler for sqlexception begin
     rollback;
@@ -571,6 +574,8 @@ declare exit handler for sqlexception begin
 end;
 
 start transaction;
+
+set recarga_norm = coalesce(round(recarga, 2), 0.00);
 
 select a.alum_id, a.alum_beca, a.alum_saldo, u.usu_estado
 into idal, es_becado, saldo_anterior, estado_usu
@@ -585,15 +590,16 @@ if idal is null then
 elseif estado_usu <> 'activo' then
     rollback;
     select 'Cuenta de alumno inactiva' mensaje;
-elseif recarga is null or recarga <= 0 then
+elseif recarga is null or recarga_norm <= 0 then
     rollback;
     select 'Monto de recarga inválido' mensaje;
 elseif es_becado='no' then
-    UPDATE `alumnos` SET `alum_saldo` = saldo_anterior + recarga WHERE `alum_id` = idal;
+    set saldo_nuevo = round(saldo_anterior + recarga_norm, 2);
+    UPDATE `alumnos` SET `alum_saldo` = saldo_nuevo WHERE `alum_id` = idal;
     INSERT INTO `movimientos_saldo` (`alum_id`, `ejecutado_por_usu_id`, `mov_tipo`, `mov_monto`, `mov_saldo_anterior`, `mov_saldo_nuevo`, `mov_observacion`)
-    VALUES (idal, ejecutor_usu_id, 'recarga', recarga, saldo_anterior, saldo_anterior + recarga, 'Recarga de saldo en ventanilla de Secretaría');
+    VALUES (idal, ejecutor_usu_id, 'recarga', recarga_norm, saldo_anterior, saldo_nuevo, concat('Recarga de saldo en ventanilla de Secretaría (S/ ', cast(recarga_norm as char), ')'));
     commit;
-    select concat('Usted recargó ',recarga,if(recarga>1,' soles a su cuenta',' sol a su cuenta')) mensaje;
+    select concat('Usted recargó S/ ', cast(recarga_norm as char), ' a su cuenta') mensaje;
 else
     rollback;
     select 'Alumno es becado' mensaje;
@@ -636,7 +642,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=CURRENT_USER PROCEDURE `registrar_alumno`(IN `n` VARCHAR(100), IN `ap` VARCHAR(150), IN `am` VARCHAR(150), IN `cod` VARCHAR(20), IN `cor` VARCHAR(100), IN `celular` VARCHAR(11), IN `beca` ENUM('si','no'))
+CREATE DEFINER=CURRENT_USER PROCEDURE `registrar_alumno`(IN `n` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `ap` VARCHAR(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `am` VARCHAR(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `cod` VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `cor` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `celular` VARCHAR(11) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `beca` ENUM('si','no') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci)
 BEGIN
 declare existe int default 0;
 declare nuevo_usu_id int default 0;
@@ -660,7 +666,7 @@ else
     INSERT INTO `alumnos`
     (`usu_id`, `alum_nombres`, `alum_apellido_pa`, `alum_apellido_ma`, `alum_codigo`, `alum_correo`, `alum_celular`, `alum_saldo`, `alum_beca`)
     VALUES
-    (nuevo_usu_id, n, ap, am, cod, cor, celular, 0, beca);
+    (nuevo_usu_id, n, ap, am, cod, cor, celular, 0.00, beca);
     commit;
     select 'El registro se registro correctamente' mensaje;
 end if;
@@ -680,7 +686,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=CURRENT_USER PROCEDURE `registrar_compra_almuerzo`(IN `alumcod` VARCHAR(20))
+CREATE DEFINER=CURRENT_USER PROCEDURE `registrar_compra_almuerzo`(IN `alumcod` VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci)
 BEGIN
 declare idal int default null;
 declare usuid int default null;
@@ -688,13 +694,15 @@ declare menuid int default null;
 declare compid int default null;
 declare becado char(5) default null;
 declare estado_usu varchar(15) default null;
-declare saldo int default 0;
+declare saldo decimal(10,2) default 0.00;
 declare stock_reg int default 0;
 declare stock_beca int default 0;
 declare ya_almuerzo char(5) default null;
 declare turno_habilitado char(5) default 'si';
 declare turno_motivo varchar(150) default null;
 declare turno_hora_fin time default '23:59:59';
+declare turno_precio decimal(10,2) default 5.00;
+declare saldo_nuevo decimal(10,2) default 0.00;
 declare qr_token varchar(64) default null;
 declare continue handler for not found begin end;
 declare exit handler for sqlexception begin
@@ -704,8 +712,9 @@ end;
 
 start transaction;
 
-select habilitado, motivo, hora_fin into turno_habilitado, turno_motivo, turno_hora_fin
+select habilitado, motivo, hora_fin, precio into turno_habilitado, turno_motivo, turno_hora_fin, turno_precio
 from configuracion_turnos where turno = 'almuerzo' limit 1;
+set turno_precio = coalesce(turno_precio, 5.00);
 
 select a.alum_id, a.usu_id, a.alum_beca, a.alum_saldo, u.usu_estado
 into idal, usuid, becado, saldo, estado_usu
@@ -759,9 +768,9 @@ else
             select 'Compra exitosa' mensaje;
         end if;
     else
-        if saldo is null or saldo <= 0 then
+        if saldo is null or saldo < turno_precio then
             rollback;
-            select 'Saldo insuficiente' mensaje;
+            select concat('Saldo insuficiente (requiere S/ ', cast(turno_precio as char), ')') mensaje;
         elseif stock_reg is null or stock_reg <= 0 then
             rollback;
             select 'Sin stock disponible' mensaje;
@@ -775,10 +784,11 @@ else
                     `comp_qr` = COALESCE(NULLIF(NULLIF(`comp_qr`, '####'), ''), qr_token)
                 WHERE `comp_id` = compid;
             end if;
-            UPDATE `alumnos` SET `alum_saldo` = alum_saldo-1 WHERE `alum_id` = idal;
+            set saldo_nuevo = round(saldo - turno_precio, 2);
+            UPDATE `alumnos` SET `alum_saldo` = saldo_nuevo WHERE `alum_id` = idal;
             UPDATE `menu` SET `menu_alm_cont` = (menu_alm_cont-1) WHERE `menu_id` = menuid;
             INSERT INTO `movimientos_saldo` (`alum_id`, `ejecutado_por_usu_id`, `mov_tipo`, `mov_monto`, `mov_saldo_anterior`, `mov_saldo_nuevo`, `mov_observacion`)
-            VALUES (idal, usuid, 'compra_almuerzo', -1, saldo, saldo - 1, 'Compra de ticket de almuerzo');
+            VALUES (idal, usuid, 'compra_almuerzo', -turno_precio, saldo, saldo_nuevo, concat('Compra de ticket de almuerzo (S/ ', cast(turno_precio as char), ')'));
             commit;
             select 'Compra exitosa' mensaje;
         end if;
@@ -800,7 +810,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=CURRENT_USER PROCEDURE `registrar_compra_cena`(IN `alumcod` VARCHAR(20))
+CREATE DEFINER=CURRENT_USER PROCEDURE `registrar_compra_cena`(IN `alumcod` VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci)
 BEGIN
 declare idal int default null;
 declare usuid int default null;
@@ -808,13 +818,15 @@ declare menuid int default null;
 declare compid int default null;
 declare becado char(5) default null;
 declare estado_usu varchar(15) default null;
-declare saldo int default 0;
+declare saldo decimal(10,2) default 0.00;
 declare stock_reg int default 0;
 declare stock_beca int default 0;
 declare ya_cena char(5) default null;
 declare turno_habilitado char(5) default 'si';
 declare turno_motivo varchar(150) default null;
 declare turno_hora_fin time default '23:59:59';
+declare turno_precio decimal(10,2) default 4.00;
+declare saldo_nuevo decimal(10,2) default 0.00;
 declare qr_token varchar(64) default null;
 declare continue handler for not found begin end;
 declare exit handler for sqlexception begin
@@ -824,8 +836,9 @@ end;
 
 start transaction;
 
-select habilitado, motivo, hora_fin into turno_habilitado, turno_motivo, turno_hora_fin
+select habilitado, motivo, hora_fin, precio into turno_habilitado, turno_motivo, turno_hora_fin, turno_precio
 from configuracion_turnos where turno = 'cena' limit 1;
+set turno_precio = coalesce(turno_precio, 4.00);
 
 select a.alum_id, a.usu_id, a.alum_beca, a.alum_saldo, u.usu_estado
 into idal, usuid, becado, saldo, estado_usu
@@ -879,9 +892,9 @@ else
             select 'Compra exitosa' mensaje;
         end if;
     else
-        if saldo is null or saldo <= 0 then
+        if saldo is null or saldo < turno_precio then
             rollback;
-            select 'Saldo insuficiente' mensaje;
+            select concat('Saldo insuficiente (requiere S/ ', cast(turno_precio as char), ')') mensaje;
         elseif stock_reg is null or stock_reg <= 0 then
             rollback;
             select 'Sin stock disponible' mensaje;
@@ -895,10 +908,11 @@ else
                     `comp_qr` = COALESCE(NULLIF(NULLIF(`comp_qr`, '####'), ''), qr_token)
                 WHERE `comp_id` = compid;
             end if;
-            UPDATE `alumnos` SET `alum_saldo` = alum_saldo-1 WHERE `alum_id` = idal;
+            set saldo_nuevo = round(saldo - turno_precio, 2);
+            UPDATE `alumnos` SET `alum_saldo` = saldo_nuevo WHERE `alum_id` = idal;
             UPDATE `menu` SET `menu_cen_cont` = (menu_cen_cont-1) WHERE `menu_id` = menuid;
             INSERT INTO `movimientos_saldo` (`alum_id`, `ejecutado_por_usu_id`, `mov_tipo`, `mov_monto`, `mov_saldo_anterior`, `mov_saldo_nuevo`, `mov_observacion`)
-            VALUES (idal, usuid, 'compra_cena', -1, saldo, saldo - 1, 'Compra de ticket de cena');
+            VALUES (idal, usuid, 'compra_cena', -turno_precio, saldo, saldo_nuevo, concat('Compra de ticket de cena (S/ ', cast(turno_precio as char), ')'));
             commit;
             select 'Compra exitosa' mensaje;
         end if;
@@ -920,7 +934,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=CURRENT_USER PROCEDURE `registrar_compra_desayuno`(IN `alumcod` VARCHAR(20))
+CREATE DEFINER=CURRENT_USER PROCEDURE `registrar_compra_desayuno`(IN `alumcod` VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci)
 BEGIN
 declare idal int default null;
 declare usuid int default null;
@@ -928,13 +942,15 @@ declare menuid int default null;
 declare compid int default null;
 declare becado char(5) default null;
 declare estado_usu varchar(15) default null;
-declare saldo int default 0;
+declare saldo decimal(10,2) default 0.00;
 declare stock_reg int default 0;
 declare stock_beca int default 0;
 declare ya_desayuno char(5) default null;
 declare turno_habilitado char(5) default 'si';
 declare turno_motivo varchar(150) default null;
 declare turno_hora_fin time default '23:59:59';
+declare turno_precio decimal(10,2) default 2.50;
+declare saldo_nuevo decimal(10,2) default 0.00;
 declare qr_token varchar(64) default null;
 declare continue handler for not found begin end;
 declare exit handler for sqlexception begin
@@ -944,8 +960,9 @@ end;
 
 start transaction;
 
-select habilitado, motivo, hora_fin into turno_habilitado, turno_motivo, turno_hora_fin
+select habilitado, motivo, hora_fin, precio into turno_habilitado, turno_motivo, turno_hora_fin, turno_precio
 from configuracion_turnos where turno = 'desayuno' limit 1;
+set turno_precio = coalesce(turno_precio, 2.50);
 
 select a.alum_id, a.usu_id, a.alum_beca, a.alum_saldo, u.usu_estado
 into idal, usuid, becado, saldo, estado_usu
@@ -999,9 +1016,9 @@ else
             select 'Compra exitosa' mensaje;
         end if;
     else
-        if saldo is null or saldo <= 0 then
+        if saldo is null or saldo < turno_precio then
             rollback;
-            select 'Saldo insuficiente' mensaje;
+            select concat('Saldo insuficiente (requiere S/ ', cast(turno_precio as char), ')') mensaje;
         elseif stock_reg is null or stock_reg <= 0 then
             rollback;
             select 'Sin stock disponible' mensaje;
@@ -1015,10 +1032,11 @@ else
                     `comp_qr` = COALESCE(NULLIF(NULLIF(`comp_qr`, '####'), ''), qr_token)
                 WHERE `comp_id` = compid;
             end if;
-            UPDATE `alumnos` SET `alum_saldo` = alum_saldo-1 WHERE `alum_id` = idal;
+            set saldo_nuevo = round(saldo - turno_precio, 2);
+            UPDATE `alumnos` SET `alum_saldo` = saldo_nuevo WHERE `alum_id` = idal;
             UPDATE `menu` SET `menu_des_cont` = (menu_des_cont-1) WHERE `menu_id` = menuid;
             INSERT INTO `movimientos_saldo` (`alum_id`, `ejecutado_por_usu_id`, `mov_tipo`, `mov_monto`, `mov_saldo_anterior`, `mov_saldo_nuevo`, `mov_observacion`)
-            VALUES (idal, usuid, 'compra_desayuno', -1, saldo, saldo - 1, 'Compra de ticket de desayuno');
+            VALUES (idal, usuid, 'compra_desayuno', -turno_precio, saldo, saldo_nuevo, concat('Compra de ticket de desayuno (S/ ', cast(turno_precio as char), ')'));
             commit;
             select 'Compra exitosa' mensaje;
         end if;
@@ -1040,7 +1058,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-CREATE DEFINER=CURRENT_USER PROCEDURE `registrar_menu`(IN `fecha` DATE, IN `desayuno` VARCHAR(100), IN `almen` VARCHAR(100), IN `almpostre` VARCHAR(100), IN `almuerzo` VARCHAR(100), IN `almbeb` VARCHAR(100), IN `cenaen` VARCHAR(100), IN `cenapos` VARCHAR(100), IN `cena` VARCHAR(100), IN `cenabeb` VARCHAR(100))
+CREATE DEFINER=CURRENT_USER PROCEDURE `registrar_menu`(IN `fecha` DATE, IN `desayuno` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `almen` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `almpostre` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `almuerzo` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `almbeb` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `cenaen` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `cenapos` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `cena` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN `cenabeb` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci)
 BEGIN
 declare becados int default 0;
 declare existe int default 0;

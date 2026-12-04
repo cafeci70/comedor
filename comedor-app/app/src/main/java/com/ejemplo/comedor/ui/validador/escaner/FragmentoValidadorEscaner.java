@@ -162,6 +162,14 @@ public class FragmentoValidadorEscaner extends Fragment {
             binding.textEstadoBanner.setText("TICKET VENCIDO · SIN REEMBOLSO");
             binding.textEstadoBanner.setBackgroundColor(Color.parseColor("#FCE8E6"));
             binding.textEstadoBanner.setTextColor(Color.parseColor("#B00020"));
+        } else if ("QR_EXPIRADO_CAPTURA".equals(estado)) {
+            binding.textEstadoBanner.setText("QR DESACTUALIZADO · POSIBLE CAPTURA");
+            binding.textEstadoBanner.setBackgroundColor(Color.parseColor("#FEF7E0"));
+            binding.textEstadoBanner.setTextColor(Color.parseColor("#B06000"));
+        } else if ("QR_INVALIDO".equals(estado)) {
+            binding.textEstadoBanner.setText("QR INVÁLIDO · VERIFICAR IDENTIDAD");
+            binding.textEstadoBanner.setBackgroundColor(Color.parseColor("#FCE8E6"));
+            binding.textEstadoBanner.setTextColor(Color.parseColor("#B00020"));
         } else {
             binding.textEstadoBanner.setText(estado.replace('_', ' '));
             binding.textEstadoBanner.setBackgroundColor(Color.parseColor("#FCE8E6"));

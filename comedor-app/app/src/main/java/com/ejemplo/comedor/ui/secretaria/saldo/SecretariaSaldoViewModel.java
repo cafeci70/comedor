@@ -10,6 +10,8 @@ import com.ejemplo.comedor.core.common.Event;
 import com.ejemplo.comedor.core.utils.NumberUtils;
 import com.ejemplo.comedor.data.repository.SecretariaSaldoRepository;
 
+import java.math.BigDecimal;
+
 /**
  * ViewModel para recargar saldo de alumnos en secretaría, incluyendo autocompletado
  * del nombre por código y validación de alumno no becado.
@@ -152,13 +154,18 @@ public class SecretariaSaldoViewModel extends ViewModel {
             messageEvent.setValue(new Event<>("Hay campos vacios!!"));
             return;
         }
-        if (NumberUtils.parseIntOrDefault(saldoTexto, 0) <= 0) {
+        BigDecimal monto = NumberUtils.parseDecimalOrNull(saldoTexto);
+        if (monto == null) {
+            messageEvent.setValue(new Event<>("Ingresa un monto válido (hasta 2 decimales, ej. 10.50)"));
+            return;
+        }
+        if (monto.compareTo(BigDecimal.ZERO) <= 0) {
             messageEvent.setValue(new Event<>("El monto debe ser mayor a 0"));
             return;
         }
 
         isLoading.setValue(true);
-        saldoRepository.recargarSaldo(codigoTexto, saldoTexto, RECARGA_REQUEST_TAG, result -> {
+        saldoRepository.recargarSaldo(codigoTexto, monto.toPlainString(), RECARGA_REQUEST_TAG, result -> {
             isLoading.setValue(false);
             if (result.isUnauthorized()) {
                 sessionExpiredEvent.setValue(new Event<>(null));

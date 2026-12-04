@@ -8,10 +8,13 @@ import androidx.lifecycle.ViewModel;
 
 import com.ejemplo.comedor.core.common.AppExecutors;
 import com.ejemplo.comedor.core.common.Event;
+import com.ejemplo.comedor.core.utils.NumberUtils;
 import com.ejemplo.comedor.data.model.AlumnoSession;
 import com.ejemplo.comedor.data.repository.AlumnoTicketRepository;
 import com.ejemplo.comedor.data.repository.AuthRepository;
 import com.ejemplo.comedor.data.repository.SessionRepository;
+
+import java.math.BigDecimal;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -135,9 +138,9 @@ public class MenuAlumnoViewModel extends ViewModel {
                 sessionExpiredEvent.setValue(new Event<>(null));
                 return;
             }
-            Integer incremento = result.getData();
-            if (result.isSuccess() && incremento != null && incremento > 0) {
-                saldoMessageEvent.setValue(new Event<>("Saldo recibido de S./" + incremento));
+            BigDecimal incremento = result.getData();
+            if (result.isSuccess() && incremento != null && incremento.compareTo(BigDecimal.ZERO) > 0) {
+                saldoMessageEvent.setValue(new Event<>("Saldo recibido de " + NumberUtils.formatMoney(incremento.doubleValue())));
             }
         });
     }

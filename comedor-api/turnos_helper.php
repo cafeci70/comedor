@@ -18,6 +18,7 @@ function turnos_columnas_meta()
             'menu_col' => 'menu_desayuno',
             'default_inicio' => '07:00',
             'default_fin' => '09:30',
+            'default_precio' => '2.50',
         ),
         'almuerzo' => array(
             'label' => 'Almuerzo',
@@ -28,6 +29,7 @@ function turnos_columnas_meta()
             'menu_col' => 'menu_almuerzo',
             'default_inicio' => '12:00',
             'default_fin' => '14:30',
+            'default_precio' => '5.00',
         ),
         'cena' => array(
             'label' => 'Cena',
@@ -38,6 +40,7 @@ function turnos_columnas_meta()
             'menu_col' => 'menu_cena',
             'default_inicio' => '18:00',
             'default_fin' => '20:30',
+            'default_precio' => '4.00',
         ),
     );
 }
@@ -83,6 +86,7 @@ function obtener_estado_turnos($conn)
             'habilitado' => true,
             'hora_inicio' => $info['default_inicio'],
             'hora_fin' => $info['default_fin'],
+            'precio' => $info['default_precio'],
             'motivo' => '',
             'actualizado_en' => '',
         );
@@ -93,6 +97,7 @@ function obtener_estado_turnos($conn)
         "SELECT turno, habilitado,
                 TIME_FORMAT(hora_inicio, '%H:%i') AS hora_inicio,
                 TIME_FORMAT(hora_fin, '%H:%i') AS hora_fin,
+                ROUND(precio, 2) AS precio,
                 motivo, actualizado_en
          FROM configuracion_turnos",
         '',
@@ -106,6 +111,9 @@ function obtener_estado_turnos($conn)
                 'habilitado' => isset($row['habilitado']) ? ($row['habilitado'] === 'si') : true,
                 'hora_inicio' => !empty($row['hora_inicio']) ? (string) $row['hora_inicio'] : $meta[$clave]['default_inicio'],
                 'hora_fin' => !empty($row['hora_fin']) ? (string) $row['hora_fin'] : $meta[$clave]['default_fin'],
+                'precio' => isset($row['precio']) && $row['precio'] !== null
+                    ? format_money_decimal($row['precio'])
+                    : $meta[$clave]['default_precio'],
                 'motivo' => isset($row['motivo']) && $row['motivo'] !== null ? trim((string) $row['motivo']) : '',
                 'actualizado_en' => isset($row['actualizado_en']) ? (string) $row['actualizado_en'] : '',
             );

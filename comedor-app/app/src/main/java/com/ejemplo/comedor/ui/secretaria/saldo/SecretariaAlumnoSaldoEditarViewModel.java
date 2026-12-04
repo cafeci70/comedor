@@ -10,6 +10,8 @@ import com.ejemplo.comedor.core.common.Event;
 import com.ejemplo.comedor.core.utils.NumberUtils;
 import com.ejemplo.comedor.data.repository.SecretariaSaldoRepository;
 
+import java.math.BigDecimal;
+
 /**
  * ViewModel para editar el saldo de un alumno seleccionado desde secretaría.
  */
@@ -57,7 +59,12 @@ public class SecretariaAlumnoSaldoEditarViewModel extends ViewModel {
             messageEvent.setValue(new Event<>("Ingrese el saldo"));
             return;
         }
-        if (NumberUtils.parseIntOrDefault(saldoTexto, -1) < 0) {
+        BigDecimal monto = NumberUtils.parseDecimalOrNull(saldoTexto);
+        if (monto == null) {
+            messageEvent.setValue(new Event<>("Ingresa un saldo válido (hasta 2 decimales, ej. 12.50)"));
+            return;
+        }
+        if (monto.compareTo(BigDecimal.ZERO) < 0) {
             messageEvent.setValue(new Event<>("El saldo no puede ser negativo"));
             return;
         }
@@ -67,7 +74,7 @@ public class SecretariaAlumnoSaldoEditarViewModel extends ViewModel {
         }
 
         isLoading.setValue(true);
-        saldoRepository.updateAlumnoSaldo(alumCodigo, saldoTexto, REQUEST_TAG, result -> {
+        saldoRepository.updateAlumnoSaldo(alumCodigo, monto.toPlainString(), REQUEST_TAG, result -> {
             isLoading.setValue(false);
             if (result.isUnauthorized()) {
                 sessionExpiredEvent.setValue(new Event<>(null));

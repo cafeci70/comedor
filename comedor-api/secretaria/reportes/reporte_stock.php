@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../db_helper.php';
 
+require_http_method('GET');
 require_api_role('secretaria');
 
 $conn = get_db_connection();

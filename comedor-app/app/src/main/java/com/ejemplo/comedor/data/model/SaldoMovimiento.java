@@ -2,6 +2,8 @@ package com.ejemplo.comedor.data.model;
 
 import androidx.annotation.NonNull;
 
+import com.ejemplo.comedor.core.utils.NumberUtils;
+
 import org.json.JSONObject;
 
 import java.util.Locale;
@@ -14,9 +16,9 @@ public final class SaldoMovimiento {
     private final int movId;
     @NonNull
     private final String tipo;
-    private final int monto;
-    private final int saldoAnterior;
-    private final int saldoNuevo;
+    private final double monto;
+    private final double saldoAnterior;
+    private final double saldoNuevo;
     @NonNull
     private final String observacion;
     @NonNull
@@ -30,9 +32,9 @@ public final class SaldoMovimiento {
 
     public SaldoMovimiento(int movId,
                            @NonNull String tipo,
-                           int monto,
-                           int saldoAnterior,
-                           int saldoNuevo,
+                           double monto,
+                           double saldoAnterior,
+                           double saldoNuevo,
                            @NonNull String observacion,
                            @NonNull String fecha,
                            @NonNull String responsableNombre,
@@ -59,15 +61,15 @@ public final class SaldoMovimiento {
         return tipo;
     }
 
-    public int getMonto() {
+    public double getMonto() {
         return monto;
     }
 
-    public int getSaldoAnterior() {
+    public double getSaldoAnterior() {
         return saldoAnterior;
     }
 
-    public int getSaldoNuevo() {
+    public double getSaldoNuevo() {
         return saldoNuevo;
     }
 
@@ -118,12 +120,12 @@ public final class SaldoMovimiento {
     }
 
     /**
-     * Formatea el monto con signo explícito (+/- S/ X).
+     * Formatea el monto con signo explícito (+/- S/ X.XX).
      */
     @NonNull
     public String getMontoFormateado() {
-        String sign = monto >= 0 ? "+S/ " : "-S/ ";
-        return sign + Math.abs(monto);
+        String sign = monto >= 0 ? "+" : "-";
+        return sign + NumberUtils.formatMoney(Math.abs(monto));
     }
 
     /**
@@ -133,13 +135,13 @@ public final class SaldoMovimiento {
     public String getResumenLinea() {
         return String.format(
                 Locale.getDefault(),
-                "%s · %s (%s)\n%s | S/ %d → S/ %d · %s",
+                "%s · %s (%s)\n%s | %s → %s · %s",
                 fecha,
                 getTipoLegible(),
                 getMontoFormateado(),
                 responsableNombre,
-                saldoAnterior,
-                saldoNuevo,
+                NumberUtils.formatMoney(saldoAnterior),
+                NumberUtils.formatMoney(saldoNuevo),
                 observacion.isEmpty() ? responsableRol : observacion
         );
     }
@@ -149,9 +151,9 @@ public final class SaldoMovimiento {
         return new SaldoMovimiento(
                 obj.optInt("mov_id", 0),
                 obj.optString("mov_tipo", ""),
-                obj.optInt("mov_monto", 0),
-                obj.optInt("mov_saldo_anterior", 0),
-                obj.optInt("mov_saldo_nuevo", 0),
+                NumberUtils.parseDoubleOrDefault(obj.optString("mov_monto", "0"), 0.0),
+                NumberUtils.parseDoubleOrDefault(obj.optString("mov_saldo_anterior", "0"), 0.0),
+                NumberUtils.parseDoubleOrDefault(obj.optString("mov_saldo_nuevo", "0"), 0.0),
                 obj.optString("mov_observacion", "").trim(),
                 obj.optString("mov_fecha", "").trim(),
                 obj.optString("responsable_nombre", "Sistema").trim(),

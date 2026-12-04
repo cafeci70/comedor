@@ -33,7 +33,7 @@ comedor/
 ### 1. Base de datos
 
 ```bash
-mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS comedor CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS comedor CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 mysql -u root -p --default-character-set=utf8mb4 comedor < comedor.sql
 ```
 
@@ -49,6 +49,7 @@ Configurar mediante variables de entorno:
 | `DB_PASS` | *(vacío)* | Contraseña de MySQL |
 | `DB_NAME` | `comedor` | Nombre de la base de datos |
 | `APP_TIMEZONE` | `America/Lima` | Zona horaria (sincroniza PHP y MySQL) |
+| `APP_QR_SECRET` | *(clave plantilla local)* | Secreto HMAC-SHA256 para firmar QR dinámicos temporales |
 
 Panel web del Administrador (reportes, configuración de turnos y gestión de usuarios): `https://<host>/comedor-api/admin/` (`index.php`).
 

@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.ejemplo.comedor.ComedorApplication;
 import com.ejemplo.comedor.R;
+import com.ejemplo.comedor.data.model.AlumnoSession;
 import com.ejemplo.comedor.ui.common.SessionLogoutHelper;
 import com.ejemplo.comedor.data.model.TicketCompraEstado;
 import com.ejemplo.comedor.data.model.TicketTipo;
@@ -139,7 +140,16 @@ public abstract class BaseCompraTicketFragment extends Fragment {
             case READY:
                 views.tvStock.setText(String.valueOf(state.getStockDisponible()));
                 views.btnComprar.setEnabled(true);
-                views.btnComprar.setText(R.string.btn_comprar);
+                AlumnoSession session = ComedorApplication.getContainer(requireContext())
+                        .getSessionRepository().getAlumnoSession();
+                boolean esBecado = session != null && "si".equals(session.getBeca());
+                if (esBecado) {
+                    views.btnComprar.setText("Obtener ticket (Beca)");
+                } else if (state.getPrecioTurno() > 0) {
+                    views.btnComprar.setText("Comprar (" + state.getPrecioLabel() + ")");
+                } else {
+                    views.btnComprar.setText(R.string.btn_comprar);
+                }
                 break;
             case LOADING:
             default:

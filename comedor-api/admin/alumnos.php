@@ -33,7 +33,7 @@ $formData = array(
     'alum_codigo' => '',
     'alum_correo' => '',
     'alum_celular' => '',
-    'alum_saldo' => '0',
+    'alum_saldo' => '0.00',
     'alum_beca' => 'no',
     'usu_estado' => 'activo',
 );
@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'alum_codigo' => trim((string) (isset($_POST['alum_codigo']) ? $_POST['alum_codigo'] : '')),
             'alum_correo' => trim((string) (isset($_POST['alum_correo']) ? $_POST['alum_correo'] : '')),
             'alum_celular' => trim((string) (isset($_POST['alum_celular']) ? $_POST['alum_celular'] : '')),
-            'alum_saldo' => '0',
+            'alum_saldo' => '0.00',
             'alum_beca' => (isset($_POST['alum_beca']) && $_POST['alum_beca'] === 'si') ? 'si' : 'no',
             'usu_estado' => (isset($_POST['usu_estado']) && $_POST['usu_estado'] === 'inactivo') ? 'inactivo' : 'activo',
         );
@@ -369,7 +369,7 @@ admin_render_header('alumnos', 'Panel Administrador - Alumnos');
                 </div>
                 <div class="admin-field">
                     <label>Saldo actual (solo Secretaría)</label>
-                    <input class="admin-input" type="text" disabled value="S/ <?php echo (int) $formData['alum_saldo']; ?>">
+                    <input class="admin-input" type="text" disabled value="S/ <?php echo admin_esc(format_money_decimal($formData['alum_saldo'])); ?>">
                 </div>
             <?php } ?>
             <div class="admin-field">
@@ -445,7 +445,7 @@ admin_render_header('alumnos', 'Panel Administrador - Alumnos');
                                     <?php echo $estaActivo ? 'Activo' : 'Inactivo'; ?>
                                 </span>
                             </td>
-                            <td>S/ <?php echo (int) $row['alum_saldo']; ?></td>
+                            <td>S/ <?php echo admin_esc(format_money_decimal($row['alum_saldo'])); ?></td>
                             <td><?php echo admin_esc($row['alum_correo']); ?></td>
                             <td>
                                 <div class="admin-inline-actions">

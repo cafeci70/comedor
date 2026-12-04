@@ -6,7 +6,7 @@ $session = require_api_role('secretaria');
 $ejecutorUsuId = isset($session['api_usu_id']) ? (int) $session['api_usu_id'] : 0;
 
 $alum_codigo = require_param('POST', 'alum_codigo');
-$saldo = require_int_param('POST', 'saldo');
+$saldo = require_decimal_param('POST', 'saldo');
 
 if ($saldo < 0) {
     send_json_error('El saldo no puede ser negativo', 400);
@@ -47,24 +47,28 @@ try {
     }
 
     $alumId = (int) $alumnos[0]['alum_id'];
-    $saldoAnterior = (int) $alumnos[0]['alum_saldo'];
+    $saldoAnterior = round((float) $alumnos[0]['alum_saldo'], 2);
 
     $affected = execute_prepared(
         $conn,
         'UPDATE alumnos SET alum_saldo = ? WHERE alum_id = ?',
-        'ii',
+        'di',
         array($saldo, $alumId)
     );
 
-    if ($saldo !== $saldoAnterior) {
-        $diferencia = $saldo - $saldoAnterior;
-        $observacion = 'Ajuste directo en caja (S/ ' . $saldoAnterior . ' -> S/ ' . $saldo . ')';
+    if (abs($saldo - $saldoAnterior) >= 0.005) {
+        $diferencia = round($saldo - $saldoAnterior, 2);
+        $observacion = 'Ajuste directo en caja (S/ '
+            . format_money_decimal($saldoAnterior)
+            . ' -> S/ '
+            . format_money_decimal($saldo)
+            . ')';
         execute_prepared(
             $conn,
             'INSERT INTO movimientos_saldo
                 (alum_id, ejecutado_por_usu_id, mov_tipo, mov_monto, mov_saldo_anterior, mov_saldo_nuevo, mov_observacion)
              VALUES (?, ?, ?, ?, ?, ?, ?)',
-            'iisiiis',
+            'iisddds',
             array(
                 $alumId,
                 $ejecutorUsuId > 0 ? $ejecutorUsuId : null,

@@ -86,13 +86,21 @@ public class AlumnoTicketRemoteDataSource {
                         }
                         String menuResumen = menuBuilder.toString();
 
-                        String qrPayload = "TICKET:" + compId
-                                + "|ALUMNO:" + alumnoId
-                                + "|CODIGO:" + alumnoCodigo
-                                + "|TIPO:" + tipo.getLabel().toUpperCase(Locale.ROOT)
-                                + "|FECHA:" + compFecha;
-                        if (!compQr.isEmpty() && !"####".equals(compQr)) {
-                            qrPayload += "|TOKEN:" + compQr;
+                        String serverQrPayload = jsonObject.isNull("qr_payload")
+                                ? ""
+                                : jsonObject.optString("qr_payload", "").trim();
+                        String qrPayload;
+                        if (!serverQrPayload.isEmpty()) {
+                            qrPayload = serverQrPayload;
+                        } else {
+                            qrPayload = "TICKET:" + compId
+                                    + "|ALUMNO:" + alumnoId
+                                    + "|CODIGO:" + alumnoCodigo
+                                    + "|TIPO:" + tipo.getLabel().toUpperCase(Locale.ROOT)
+                                    + "|FECHA:" + compFecha;
+                            if (!compQr.isEmpty() && !"####".equals(compQr)) {
+                                qrPayload += "|TOKEN:" + compQr;
+                            }
                         }
 
                         String estadoTicket = jsonObject.isNull("estado_ticket")

@@ -9,6 +9,22 @@
 
 require_once __DIR__ . '/../db_helper.php';
 
+/**
+ * Envía cabeceras HTTP defensivas estándar para todo el panel web de Administración.
+ */
+function admin_send_security_headers()
+{
+    if (PHP_SAPI === 'cli' || headers_sent()) {
+        return;
+    }
+    header('X-Frame-Options: DENY');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+    header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+}
+
+admin_send_security_headers();
+
 $reportes_session_inactivity = 1800; // 30 minutos
 
 if (session_status() === PHP_SESSION_NONE) {

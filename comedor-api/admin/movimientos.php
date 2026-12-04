@@ -146,9 +146,9 @@ admin_render_header('movimientos', 'Panel Administrador - Auditoría de Saldo');
 <div class="report-summary-banner">
     <span class="report-summary-title">
         Movimientos encontrados: <?php echo (int) $resumenFiltro['total_movimientos']; ?>
-        · Recargado: S/ <?php echo (int) $resumenFiltro['total_recargado']; ?>
+        · Recargado: S/ <?php echo admin_esc(format_money_decimal($resumenFiltro['total_recargado'])); ?>
     </span>
-    <span class="report-summary-total">Egresos/consumos: S/ <?php echo (int) $resumenFiltro['total_egresos']; ?></span>
+    <span class="report-summary-total">Egresos/consumos: S/ <?php echo admin_esc(format_money_decimal($resumenFiltro['total_egresos'])); ?></span>
 </div>
 
 <section class="admin-card">
@@ -170,7 +170,7 @@ admin_render_header('movimientos', 'Panel Administrador - Auditoría de Saldo');
                     <tr><td colspan="7">No se encontraron movimientos con los filtros aplicados.</td></tr>
                 <?php } else { ?>
                     <?php foreach ($movimientos as $mov) {
-                        $monto = (int) $mov['mov_monto'];
+                        $monto = round((float) $mov['mov_monto'], 2);
                         $esPositivo = $monto >= 0;
                         $tipoInfo = isset($etiquetasTipo[$mov['mov_tipo']])
                             ? $etiquetasTipo[$mov['mov_tipo']]
@@ -189,10 +189,10 @@ admin_render_header('movimientos', 'Panel Administrador - Auditoría de Saldo');
                             </td>
                             <td>
                                 <strong class="<?php echo $esPositivo ? 'admin-positive-strong' : 'admin-danger-strong'; ?>">
-                                    <?php echo ($esPositivo ? '+S/ ' : '-S/ ') . abs($monto); ?>
+                                    <?php echo ($esPositivo ? '+S/ ' : '-S/ ') . admin_esc(format_money_decimal(abs($monto))); ?>
                                 </strong>
                             </td>
-                            <td>S/ <?php echo (int) $mov['mov_saldo_anterior']; ?> → <strong>S/ <?php echo (int) $mov['mov_saldo_nuevo']; ?></strong></td>
+                            <td>S/ <?php echo admin_esc(format_money_decimal($mov['mov_saldo_anterior'])); ?> → <strong>S/ <?php echo admin_esc(format_money_decimal($mov['mov_saldo_nuevo'])); ?></strong></td>
                             <td>
                                 <?php echo admin_esc($mov['responsable_nombre']); ?><br>
                                 <span class="admin-helper-note" style="margin:0;">

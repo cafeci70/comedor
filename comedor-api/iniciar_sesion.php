@@ -71,6 +71,7 @@ if ($rol === 'alumno') {
         'role' => 'alumno',
         'perfil' => $alumno,
     ));
+    exit;
 }
 
 if ($rol === 'secretaria' || $rol === 'validador') {
@@ -83,6 +84,7 @@ if ($rol === 'secretaria' || $rol === 'validador') {
         'role' => $rol,
         'perfil' => $usuario,
     ));
+    exit;
 }
 
 $conn->close();

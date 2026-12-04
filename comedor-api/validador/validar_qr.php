@@ -23,6 +23,9 @@ $token = '';
 $codigoQr = '';
 $fechaQr = '';
 $turnoQr = '';
+$compIdQr = 0;
+$tsQr = '';
+$sigQr = '';
 
 if ($rawQr !== '') {
     if (strpos($rawQr, '|') !== false) {
@@ -32,7 +35,9 @@ if ($rawQr !== '') {
             if (count($kv) === 2) {
                 $k = strtoupper(trim($kv[0]));
                 $v = trim($kv[1]);
-                if ($k === 'TOKEN') {
+                if ($k === 'TICKET') {
+                    $compIdQr = (int) $v;
+                } elseif ($k === 'TOKEN') {
                     $token = $v;
                 } elseif ($k === 'CODIGO') {
                     $codigoQr = $v;
@@ -40,6 +45,10 @@ if ($rawQr !== '') {
                     $turnoQr = strtolower($v);
                 } elseif ($k === 'FECHA') {
                     $fechaQr = $v;
+                } elseif ($k === 'TS') {
+                    $tsQr = $v;
+                } elseif ($k === 'SIG') {
+                    $sigQr = $v;
                 }
             }
         }
@@ -76,6 +85,7 @@ if ($fechaQr !== '' && $fechaQr !== $hoy) {
         'mensaje' => 'Ticket vencido: corresponde al ' . $fechaQr . ' y no al día de hoy (' . $hoy . '). Sin reembolso.',
         'hora_actual' => substr($horaActual, 0, 5),
     ));
+    exit;
 }
 
 $turnos = obtener_estado_turnos($conn);
@@ -90,6 +100,7 @@ if (empty($turnoConfig['habilitado'])) {
         'mensaje' => $motivo,
         'hora_actual' => substr($horaActual, 0, 5),
     ));
+    exit;
 }
 
 $horaIni = $turnoConfig['hora_inicio'] . ':00';
@@ -98,9 +109,22 @@ $horaFin = $turnoConfig['hora_fin'] . ':59';
 $conn->begin_transaction();
 try {
     $useToken = ($token !== '' && $token !== '####');
+    if ($rawQr !== '' && !$useToken) {
+        $conn->rollback();
+        $conn->close();
+        send_json(array(
+            'ok' => false,
+            'codigo_estado' => 'QR_INVALIDO',
+            'turno' => $turno,
+            'mensaje' => 'El código QR escaneado no es un ticket válido.',
+            'hora_actual' => substr($horaActual, 0, 5),
+        ));
+        exit;
+    }
+
     $whereFilter = $useToken ? 'c.comp_qr = ?' : 'a.alum_codigo = ?';
     $paramValue = $useToken ? $token : $codigoBusqueda;
-    $sql = "SELECT c.comp_id, c.comp_fecha, c.{$cols['comp_col']} AS comprado,
+    $sql = "SELECT c.comp_id, c.comp_qr, c.comp_fecha, c.{$cols['comp_col']} AS comprado,
                    c.{$cols['estado_col']} AS estado_ticket,
                    DATE_FORMAT(c.{$cols['validado_col']}, '%H:%i:%s') AS validado_hora,
                    a.alum_id, a.alum_codigo, a.alum_nombres, a.alum_apellido_pa, a.alum_apellido_ma, a.alum_beca,
@@ -122,6 +146,7 @@ try {
             'mensaje' => 'No existe ticket de ' . utf8_lower($cols['label']) . ' comprado para hoy con ese código o QR.',
             'hora_actual' => substr($horaActual, 0, 5),
         ));
+        exit;
     }
 
     $ticket = $rows[0];
@@ -141,6 +166,59 @@ try {
     );
 
     $estadoActual = (string) $ticket['estado_ticket'];
+
+    // Protección anti-captura: cuando se valida escaneando QR, exige firma HMAC y ventana temporal vigente.
+    if ($rawQr !== '') {
+        if ($compIdQr > 0 && $compIdQr !== (int) $ticket['comp_id']) {
+            $conn->rollback();
+            $conn->close();
+            send_json(array_merge($payloadBase, array(
+                'ok' => false,
+                'codigo_estado' => 'QR_INVALIDO',
+                'mensaje' => 'El QR no corresponde al identificador del ticket. Verifica el código del alumno.',
+            )));
+            exit;
+        }
+        if ($tsQr === '' || $sigQr === '' || !ctype_digit((string) $tsQr)) {
+            $conn->rollback();
+            $conn->close();
+            send_json(array_merge($payloadBase, array(
+                'ok' => false,
+                'codigo_estado' => 'QR_EXPIRADO_CAPTURA',
+                'mensaje' => 'QR estático o sin firma vigente. Pide al alumno mostrar el ticket actualizado en vivo o valida por código.',
+            )));
+            exit;
+        }
+        $qrCheck = qr_verify_dynamic_signature(
+            (int) $ticket['comp_id'],
+            $turno,
+            (string) $ticket['comp_qr'],
+            (int) $tsQr,
+            $sigQr,
+            1
+        );
+        if ($qrCheck === 'invalido') {
+            $conn->rollback();
+            $conn->close();
+            send_json(array_merge($payloadBase, array(
+                'ok' => false,
+                'codigo_estado' => 'QR_INVALIDO',
+                'mensaje' => 'Código QR adulterado o firma inválida. Verifica al alumno por su código.',
+            )));
+            exit;
+        }
+        if ($qrCheck === 'expirado') {
+            $conn->rollback();
+            $conn->close();
+            send_json(array_merge($payloadBase, array(
+                'ok' => false,
+                'codigo_estado' => 'QR_EXPIRADO_CAPTURA',
+                'mensaje' => 'QR desactualizado (posible captura de pantalla). Solicita al alumno mostrar el QR en vivo o valida con su código.',
+            )));
+            exit;
+        }
+    }
+
     if ($estadoActual === 'usado') {
         $conn->commit();
         $conn->close();
@@ -151,6 +229,7 @@ try {
             'mensaje' => 'Ticket YA UTILIZADO hoy a las ' . $horaUso . '. No entregar otra ración.',
             'validado_hora' => $horaUso,
         )));
+        exit;
     }
 
     if ($estadoActual === 'vencido' || $horaActual > $horaFin) {
@@ -170,6 +249,7 @@ try {
             'mensaje' => 'Ticket VENCIDO: el horario de ' . utf8_lower($cols['label'])
                 . ' cerró a las ' . $turnoConfig['hora_fin'] . '. Sin reembolso.',
         )));
+        exit;
     }
 
     if ($horaActual < $horaIni) {
@@ -181,6 +261,7 @@ try {
             'mensaje' => 'Aún no inicia la atención de ' . utf8_lower($cols['label'])
                 . ' (inicia a las ' . $turnoConfig['hora_inicio'] . ').',
         )));
+        exit;
     }
 
     // Ticket vigente dentro del horario de atención -> marcar como usado atómicamente.
@@ -203,8 +284,11 @@ try {
         'mensaje' => 'Ticket válido · Entregar ' . utf8_lower($cols['label']),
         'validado_hora' => substr($horaActual, 0, 8),
     )));
+    exit;
 } catch (Throwable $e) {
-    $conn->rollback();
-    $conn->close();
+    if (isset($conn) && $conn instanceof mysqli) {
+        @$conn->rollback();
+        @$conn->close();
+    }
     send_json_error('No se pudo validar el ticket en este momento.', 500);
 }

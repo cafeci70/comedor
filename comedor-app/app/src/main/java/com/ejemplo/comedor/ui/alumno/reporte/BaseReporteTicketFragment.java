@@ -2,6 +2,8 @@ package com.ejemplo.comedor.ui.alumno.reporte;
 
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -50,6 +52,21 @@ public abstract class BaseReporteTicketFragment extends Fragment {
             this.imgQr = imgQr;
         }
     }
+
+    private static final long AUTO_REFRESH_QR_MS = 45_000L;
+
+    private final Handler qrRefreshHandler = new Handler(Looper.getMainLooper());
+    private boolean ticketPendiente = false;
+    private final Runnable qrRefreshRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!isAdded() || !ticketPendiente || viewModel == null) {
+                return;
+            }
+            viewModel.loadTicket(getTicketTipo());
+            qrRefreshHandler.postDelayed(this, AUTO_REFRESH_QR_MS);
+        }
+    };
 
     private ReporteTicketViewModel viewModel;
     @Nullable
@@ -126,11 +143,13 @@ public abstract class BaseReporteTicketFragment extends Fragment {
 
         String estado = ticket.getEstadoTicket();
         if ("usado".equals(estado)) {
+            stopQrAutoRefresh();
             String hora = !ticket.getValidadoEn().isEmpty() ? " · Validado " + ticket.getValidadoEn() : "";
             views.estadoTicket.setText("USADO" + hora);
             views.estadoTicket.setBackgroundColor(Color.parseColor("#EDF5F3"));
             views.estadoTicket.setTextColor(Color.parseColor("#3E5B56"));
         } else if ("vencido".equals(estado)) {
+            stopQrAutoRefresh();
             String fin = !ticket.getHoraFin().isEmpty() ? " · Cerró a las " + ticket.getHoraFin() : "";
             views.estadoTicket.setText("VENCIDO" + fin);
             views.estadoTicket.setBackgroundColor(Color.parseColor("#FCE8E6"));
@@ -139,9 +158,10 @@ public abstract class BaseReporteTicketFragment extends Fragment {
             String rango = (!ticket.getHoraInicio().isEmpty() && !ticket.getHoraFin().isEmpty())
                     ? " · Atención " + ticket.getHoraInicio() + " - " + ticket.getHoraFin()
                     : "";
-            views.estadoTicket.setText("VIGENTE" + rango);
+            views.estadoTicket.setText("VIGENTE" + rango + " · QR dinámico");
             views.estadoTicket.setBackgroundColor(Color.parseColor("#E6F4EA"));
             views.estadoTicket.setTextColor(Color.parseColor("#137333"));
+            startQrAutoRefresh();
         }
 
         if (ticket.getQrBitmap() != null) {
@@ -149,9 +169,36 @@ public abstract class BaseReporteTicketFragment extends Fragment {
         }
     }
 
+    private void startQrAutoRefresh() {
+        ticketPendiente = true;
+        qrRefreshHandler.removeCallbacks(qrRefreshRunnable);
+        qrRefreshHandler.postDelayed(qrRefreshRunnable, AUTO_REFRESH_QR_MS);
+    }
+
+    private void stopQrAutoRefresh() {
+        ticketPendiente = false;
+        qrRefreshHandler.removeCallbacks(qrRefreshRunnable);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (ticketPendiente && viewModel != null) {
+            viewModel.loadTicket(getTicketTipo());
+            startQrAutoRefresh();
+        }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        qrRefreshHandler.removeCallbacks(qrRefreshRunnable);
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        stopQrAutoRefresh();
         views = null;
         clearBinding();
     }

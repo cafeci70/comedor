@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import com.ejemplo.comedor.core.common.AppExecutors;
 import com.ejemplo.comedor.core.common.Resource;
 import com.ejemplo.comedor.core.common.ResultCallback;
+import com.ejemplo.comedor.core.utils.NumberUtils;
 import com.ejemplo.comedor.data.local.SessionManager;
 import com.ejemplo.comedor.data.model.AlumnoSession;
 import com.ejemplo.comedor.data.model.TicketCompraEstado;
@@ -17,6 +18,7 @@ import com.ejemplo.comedor.data.model.TurnosConfig;
 import com.ejemplo.comedor.data.remote.AlumnoTicketRemoteDataSource;
 import com.ejemplo.comedor.data.remote.TurnosRemoteDataSource;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 
 import net.glxn.qrgen.android.QRCode;
@@ -71,6 +73,7 @@ public class AlumnoTicketRepository {
     public void loadCompraEstado(@NonNull TicketTipo tipo,
                                  @Nullable Object tag,
                                  @NonNull ResultCallback<TicketCompraEstado> callback) {
+        final double[] precioTurno = new double[]{0.0};
         turnosRemoteDataSource.fetchTurnos(tag, turnosResult -> {
             if (turnosResult.isUnauthorized()) {
                 callback.onResult(Resource.unauthorized(turnosResult.getMessage()));
@@ -78,6 +81,7 @@ public class AlumnoTicketRepository {
             }
             if (turnosResult.isSuccess() && turnosResult.getData() != null) {
                 TurnosConfig.TurnoEstado estado = turnosResult.getData().getEstado(tipo);
+                precioTurno[0] = estado.getPrecio();
                 if (!estado.isHabilitado()) {
                     callback.onResult(Resource.success(
                             TicketCompraEstado.disabledByAdmin(estado.getMotivoOrDefault())
@@ -112,7 +116,7 @@ public class AlumnoTicketRepository {
                     } else if (stock <= 0) {
                         callback.onResult(Resource.success(TicketCompraEstado.outOfStock(stock)));
                     } else {
-                        callback.onResult(Resource.success(TicketCompraEstado.ready(stock)));
+                        callback.onResult(Resource.success(TicketCompraEstado.ready(stock, precioTurno[0])));
                     }
                 });
             });
@@ -180,7 +184,7 @@ public class AlumnoTicketRepository {
      * el incremento recibido si aumentó respecto al valor previo (o null si no hubo incremento).
      */
     public void pollSaldoUpdate(@Nullable Object tag,
-                                @NonNull ResultCallback<Integer> callback) {
+                                @NonNull ResultCallback<BigDecimal> callback) {
         AlumnoSession session = sessionManager.getAlumnoSession();
         if (session == null || session.getId() == null) {
             return;
@@ -194,21 +198,17 @@ public class AlumnoTicketRepository {
             if (!result.isSuccess() || result.getData() == null || result.getData().trim().isEmpty()) {
                 return;
             }
-            try {
-                int saldoNuevoInt = Integer.parseInt(result.getData().trim());
-                Integer incremento = null;
-                String saldoActual = session.getSaldo();
-                if (saldoActual != null && !saldoActual.trim().isEmpty()) {
-                    int saldoActualInt = Integer.parseInt(saldoActual.trim());
-                    if (saldoNuevoInt > saldoActualInt) {
-                        incremento = saldoNuevoInt - saldoActualInt;
-                    }
-                }
-                sessionManager.updateAlumnoSaldo(String.valueOf(saldoNuevoInt));
-                callback.onResult(Resource.success(incremento));
-            } catch (NumberFormatException ignored) {
-                // Ignora valores de saldo con formato inválido durante la consulta periódica
+            BigDecimal saldoNuevo = NumberUtils.parseDecimalOrNull(result.getData());
+            if (saldoNuevo == null) {
+                return;
             }
+            BigDecimal incremento = null;
+            BigDecimal saldoActual = NumberUtils.parseDecimalOrNull(session.getSaldo());
+            if (saldoActual != null && saldoNuevo.compareTo(saldoActual) > 0) {
+                incremento = saldoNuevo.subtract(saldoActual);
+            }
+            sessionManager.updateAlumnoSaldo(saldoNuevo.toPlainString());
+            callback.onResult(Resource.success(incremento));
         });
     }
 

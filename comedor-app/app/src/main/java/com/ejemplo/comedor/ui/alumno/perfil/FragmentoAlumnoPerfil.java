@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.ejemplo.comedor.ComedorApplication;
+import com.ejemplo.comedor.core.utils.NumberUtils;
 import com.ejemplo.comedor.data.model.AlumnoSession;
 import com.ejemplo.comedor.databinding.FragmentFragmentoAlumnoPerfilBinding;
 
@@ -75,7 +76,7 @@ public class FragmentoAlumnoPerfil extends Fragment {
             binding.aCelular1.setText(session.getCelular());
         }
         if (session.getSaldo() != null) {
-            binding.aSaldo1.setText(session.getSaldo());
+            binding.aSaldo1.setText(NumberUtils.formatMoney(session.getSaldo()));
         }
         if (session.getBeca() != null) {
             binding.aBeca1.setText(session.getBeca());

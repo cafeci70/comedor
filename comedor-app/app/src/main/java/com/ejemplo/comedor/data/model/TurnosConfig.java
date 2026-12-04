@@ -3,6 +3,8 @@ package com.ejemplo.comedor.data.model;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.ejemplo.comedor.core.utils.NumberUtils;
+
 import org.json.JSONObject;
 
 /**
@@ -21,6 +23,7 @@ public final class TurnosConfig {
         private final String horaInicio;
         @NonNull
         private final String horaFin;
+        private final double precio;
         @NonNull
         private final String motivo;
 
@@ -28,9 +31,18 @@ public final class TurnosConfig {
                            @Nullable String horaInicio,
                            @Nullable String horaFin,
                            @Nullable String motivo) {
+            this(habilitado, horaInicio, horaFin, 0.0, motivo);
+        }
+
+        public TurnoEstado(boolean habilitado,
+                           @Nullable String horaInicio,
+                           @Nullable String horaFin,
+                           double precio,
+                           @Nullable String motivo) {
             this.habilitado = habilitado;
             this.horaInicio = horaInicio != null ? horaInicio.trim() : "";
             this.horaFin = horaFin != null ? horaFin.trim() : "";
+            this.precio = Math.max(0.0, precio);
             this.motivo = motivo != null ? motivo.trim() : "";
         }
 
@@ -46,6 +58,15 @@ public final class TurnosConfig {
         @NonNull
         public String getHoraFin() {
             return horaFin;
+        }
+
+        public double getPrecio() {
+            return precio;
+        }
+
+        @NonNull
+        public String getPrecioLabel() {
+            return NumberUtils.formatMoney(precio);
         }
 
         @NonNull
@@ -69,15 +90,19 @@ public final class TurnosConfig {
         @NonNull
         public static TurnoEstado fromJson(@Nullable JSONObject obj,
                                            @NonNull String defaultIni,
-                                           @NonNull String defaultFin) {
+                                           @NonNull String defaultFin,
+                                           double defaultPrecio) {
             if (obj == null) {
-                return new TurnoEstado(true, defaultIni, defaultFin, "");
+                return new TurnoEstado(true, defaultIni, defaultFin, defaultPrecio, "");
             }
             boolean habilitado = obj.optBoolean("habilitado", true);
             String ini = obj.isNull("hora_inicio") ? defaultIni : obj.optString("hora_inicio", defaultIni);
             String fin = obj.isNull("hora_fin") ? defaultFin : obj.optString("hora_fin", defaultFin);
+            double precio = obj.isNull("precio")
+                    ? defaultPrecio
+                    : NumberUtils.parseDoubleOrDefault(obj.optString("precio", ""), defaultPrecio);
             String motivo = obj.isNull("motivo") ? "" : obj.optString("motivo", "");
-            return new TurnoEstado(habilitado, ini, fin, motivo);
+            return new TurnoEstado(habilitado, ini, fin, precio, motivo);
         }
     }
 
@@ -99,9 +124,9 @@ public final class TurnosConfig {
     @NonNull
     public static TurnosConfig allEnabled() {
         return new TurnosConfig(
-                new TurnoEstado(true, "07:00", "09:30", ""),
-                new TurnoEstado(true, "12:00", "14:30", ""),
-                new TurnoEstado(true, "18:00", "20:30", "")
+                new TurnoEstado(true, "07:00", "09:30", 2.50, ""),
+                new TurnoEstado(true, "12:00", "14:30", 5.00, ""),
+                new TurnoEstado(true, "18:00", "20:30", 4.00, "")
         );
     }
 
@@ -140,9 +165,9 @@ public final class TurnosConfig {
             turnos = root;
         }
         return new TurnosConfig(
-                TurnoEstado.fromJson(turnos.optJSONObject("desayuno"), "07:00", "09:30"),
-                TurnoEstado.fromJson(turnos.optJSONObject("almuerzo"), "12:00", "14:30"),
-                TurnoEstado.fromJson(turnos.optJSONObject("cena"), "18:00", "20:30")
+                TurnoEstado.fromJson(turnos.optJSONObject("desayuno"), "07:00", "09:30", 2.50),
+                TurnoEstado.fromJson(turnos.optJSONObject("almuerzo"), "12:00", "14:30", 5.00),
+                TurnoEstado.fromJson(turnos.optJSONObject("cena"), "18:00", "20:30", 4.00)
         );
     }
 }

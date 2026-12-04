@@ -12,6 +12,8 @@ import com.ejemplo.comedor.data.model.TicketCompraEstado;
 import com.ejemplo.comedor.data.model.TicketTipo;
 import com.ejemplo.comedor.data.repository.AlumnoTicketRepository;
 
+import java.math.BigDecimal;
+
 /**
  * ViewModel compartido para las pantallas de compra diaria de ticket (almuerzo y cena).
  */
@@ -27,6 +29,7 @@ public class CompraTicketViewModel extends ViewModel {
     private final MutableLiveData<Event<Void>> sessionExpiredEvent = new MutableLiveData<>();
 
     private int stockDisponible = 0;
+    private double precioTurno = 0.0;
 
     public CompraTicketViewModel(@NonNull AlumnoTicketRepository ticketRepository) {
         this.ticketRepository = ticketRepository;
@@ -95,10 +98,21 @@ public class CompraTicketViewModel extends ViewModel {
         }
 
         boolean esBecado = "si".equals(session.getBeca());
-        int saldoActual = NumberUtils.parseIntOrDefault(session.getSaldo(), 0);
-        if (saldoActual <= 0 && !esBecado) {
-            messageEvent.setValue(new Event<>("USTED NO TIENE SALDO :("));
-            return;
+        BigDecimal saldoActual = NumberUtils.parseDecimalOrNull(session.getSaldo());
+        if (saldoActual == null) {
+            saldoActual = BigDecimal.ZERO;
+        }
+        if (!esBecado) {
+            if (saldoActual.compareTo(BigDecimal.ZERO) <= 0) {
+                messageEvent.setValue(new Event<>("No tiene saldo disponible."));
+                return;
+            }
+            if (precioTurno > 0 && saldoActual.compareTo(BigDecimal.valueOf(precioTurno)) < 0) {
+                messageEvent.setValue(new Event<>(
+                        "Saldo insuficiente (requiere " + NumberUtils.formatMoney(precioTurno) + ")"
+                ));
+                return;
+            }
         }
 
         uiState.setValue(TicketCompraEstado.loading(stockDisponible));
@@ -138,6 +152,7 @@ public class CompraTicketViewModel extends ViewModel {
                 return;
             }
             stockDisponible = estado.getStockDisponible();
+            precioTurno = estado.getPrecioTurno();
             uiState.setValue(estado);
             if (estado.getButtonMode() == TicketCompraEstado.ButtonMode.DISABLED_BY_ADMIN
                     && estado.getDisabledMessage() != null

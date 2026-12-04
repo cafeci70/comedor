@@ -9,6 +9,7 @@ require_once __DIR__ . '/../../turnos_helper.php';
  */
 function enviar_reporte_ticket($turno)
 {
+    require_http_method('GET');
     $session = require_api_role('alumno');
     $id_alumno = require_int_param('GET', 'id_alumno');
     if ($id_alumno !== (int) $session['api_user_id']) {
@@ -49,8 +50,15 @@ function enviar_reporte_ticket($turno)
     $conn->close();
 
     foreach ($datos as $idx => $fila) {
+        $compId = isset($fila['comp_id']) ? (int) $fila['comp_id'] : 0;
+        $token = isset($fila['comp_qr']) ? trim((string) $fila['comp_qr']) : '';
         $datos[$idx]['hora_inicio'] = $turnosConfig[$turno]['hora_inicio'];
         $datos[$idx]['hora_fin'] = $turnosConfig[$turno]['hora_fin'];
+        $datos[$idx]['precio'] = $turnosConfig[$turno]['precio'];
+        $datos[$idx]['qr_ttl_segundos'] = 60;
+        $datos[$idx]['qr_payload'] = ($compId > 0 && $token !== '' && $token !== '####')
+            ? qr_build_dynamic_payload($compId, $turno, $token)
+            : '';
     }
 
     send_json($datos);

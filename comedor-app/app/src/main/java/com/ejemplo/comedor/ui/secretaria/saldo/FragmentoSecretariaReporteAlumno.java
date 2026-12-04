@@ -18,6 +18,8 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.ejemplo.comedor.ComedorApplication;
 import com.ejemplo.comedor.R;
+import com.ejemplo.comedor.core.utils.NumberUtils;
+import com.ejemplo.comedor.data.model.AlumnoResumen;
 import com.ejemplo.comedor.data.model.AlumnoResumen;
 import com.ejemplo.comedor.data.model.PaginatedResult;
 import com.ejemplo.comedor.data.model.SaldoMovimiento;
@@ -75,7 +77,7 @@ public class FragmentoSecretariaReporteAlumno extends Fragment {
                 AlumnoResumen alumno = resource.getData();
                 binding.textNombreAlumno.setText(alumno.getNombres());
                 binding.textCodigoAlumno.setText(alumno.getCodigo());
-                binding.textSaldoAlumno.setText(alumno.getSaldo());
+                binding.textSaldoAlumno.setText(NumberUtils.formatMoney(alumno.getSaldo()));
                 binding.textBecadoAlumno.setText(alumno.getBeca());
                 binding.btnEditarSaldo.setVisibility(alumno.canEditSaldo() ? View.VISIBLE : View.INVISIBLE);
                 binding.cardMovimientosSaldo.setVisibility(View.VISIBLE);

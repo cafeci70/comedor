@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../db_helper.php';
 
+require_http_method('GET');
 $session = require_api_role('alumno');
 $alum_id = require_int_param('GET', 'alum_id');
 if ($alum_id !== (int) $session['api_user_id']) {
