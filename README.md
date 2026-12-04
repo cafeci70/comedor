@@ -33,8 +33,8 @@ comedor/
 ### 1. Base de datos
 
 ```bash
-mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS comedor CHARACTER SET utf8mb4;"
-mysql -u root -p comedor < comedor.sql
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS comedor CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql -u root -p --default-character-set=utf8mb4 comedor < comedor.sql
 ```
 
 ### 2. API PHP

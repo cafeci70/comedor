@@ -6,6 +6,11 @@ require_once __DIR__ . '/conexion.php';
  * limitación de intentos (rate limiting) y ejecución de consultas SQL preparadas.
  */
 
+@ini_set('default_charset', 'UTF-8');
+if (function_exists('mb_internal_encoding')) {
+    @mb_internal_encoding('UTF-8');
+}
+
 $appTimezone = getenv('APP_TIMEZONE');
 if ($appTimezone === false || trim($appTimezone) === '') {
     $appTimezone = 'America/Lima';

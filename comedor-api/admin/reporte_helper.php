@@ -21,6 +21,9 @@ function admin_esc($valor)
  */
 function admin_render_header($activeTab, $pageTitle)
 {
+    if (!headers_sent()) {
+        header('Content-Type: text/html; charset=utf-8');
+    }
     $nombreAdmin = isset($_SESSION['comedor_nombre']) ? (string) $_SESSION['comedor_nombre'] : 'Administrador';
     $tabs = array(
         'reportes' => array('href' => 'index.php', 'label' => 'Reportes'),

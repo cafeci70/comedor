@@ -282,6 +282,7 @@ UNLOCK TABLES;
 --
 -- Dumping routines for database 'comedor'
 --
+SET NAMES utf8mb4;
 /*!50003 DROP FUNCTION IF EXISTS `cantidad_becados_desayuno` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;

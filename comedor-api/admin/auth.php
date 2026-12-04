@@ -371,6 +371,9 @@ function admin_render_theme_script()
  */
 function reportes_mostrar_login($error = '')
 {
+    if (!headers_sent()) {
+        header('Content-Type: text/html; charset=utf-8');
+    }
     $token = reportes_csrf_token();
     $errorEscapado = $error !== '' ? htmlspecialchars($error, ENT_QUOTES, 'UTF-8') : '';
     ?>

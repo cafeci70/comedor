@@ -1,17 +1,17 @@
 <resources>
     <string name="app_name">Tickets Comedor</string>
 
-    <string name="title_activity_menu_alumno">Menu principal</string>
-    <string name="navigation_drawer_open">Abrir navegacion</string>
-    <string name="navigation_drawer_close">Cerrar navegacion</string>
+    <string name="title_activity_menu_alumno">Menú principal</string>
+    <string name="navigation_drawer_open">Abrir navegación</string>
+    <string name="navigation_drawer_close">Cerrar navegación</string>
     <string name="nav_header_title">Universidad Ejemplo</string>
 
 
-    <string name="nav_header_desc">Navigation header</string>
-    <string name="action_settings">Cerrar sesion</string>
+    <string name="nav_header_desc">Encabezado de navegación</string>
+    <string name="action_settings">Cerrar sesión</string>
 
 
-    <string name="title_activity_menu_secretaria">Menu principal</string>
+    <string name="title_activity_menu_secretaria">Menú principal</string>
     <string name="title_activity_menu_validador">Validación de Comedor</string>
     <string name="sesion_invalida">SESIÓN INVÁLIDA</string>
     <string name="turno_deshabilitado">TURNO DESHABILITADO</string>

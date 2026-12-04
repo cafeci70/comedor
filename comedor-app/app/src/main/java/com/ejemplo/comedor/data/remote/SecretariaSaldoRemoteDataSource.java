@@ -7,11 +7,11 @@ import androidx.annotation.Nullable;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.StringRequest;
 import com.ejemplo.comedor.core.common.Resource;
 import com.ejemplo.comedor.core.common.ResultCallback;
 import com.ejemplo.comedor.core.network.ApiConfig;
 import com.ejemplo.comedor.core.network.ApiResponseParser;
+import com.ejemplo.comedor.core.network.Utf8StringRequest;
 import com.ejemplo.comedor.core.network.VolleyClient;
 import com.ejemplo.comedor.data.model.AlumnoResumen;
 import com.ejemplo.comedor.data.model.PaginatedResult;
@@ -143,7 +143,7 @@ public class SecretariaSaldoRemoteDataSource {
                                  @Nullable Object tag,
                                  @NonNull ResultCallback<String> callback) {
         String url = apiConfig.endpoint(endpointPath);
-        StringRequest request = new StringRequest(
+        Utf8StringRequest request = new Utf8StringRequest(
                 Request.Method.POST,
                 url,
                 response -> {
