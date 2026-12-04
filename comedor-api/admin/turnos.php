@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $mensajeError = 'Las horas de inicio y fin deben tener formato HH:MM.';
     } elseif ($horaInicio >= $horaFin) {
         $mensajeError = 'La hora de fin debe ser posterior a la hora de inicio.';
-    } elseif (strlen($motivo) > 150) {
+    } elseif (utf8_len($motivo) > 150) {
         $mensajeError = 'El motivo no puede superar los 150 caracteres.';
     } else {
         execute_prepared(
@@ -133,7 +133,7 @@ admin_render_header('turnos', 'Panel Administrador - Turnos y Horarios');
                     </p>
                 <?php } ?>
 
-                <button type="submit" class="admin-btn">Guardar <?php echo admin_esc(strtolower($titulo)); ?></button>
+                <button type="submit" class="admin-btn">Guardar <?php echo admin_esc(utf8_lower($titulo)); ?></button>
             </form>
         </article>
     <?php } ?>

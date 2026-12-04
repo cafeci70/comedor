@@ -281,7 +281,7 @@ function rate_limit_record_failure($scope, $identifier, $windowSeconds = 300)
 
         ftruncate($fp, 0);
         rewind($fp);
-        fwrite($fp, json_encode($data));
+        fwrite($fp, json_encode($data, JSON_UNESCAPED_UNICODE));
         fflush($fp);
         flock($fp, LOCK_UN);
     }
@@ -347,7 +347,7 @@ function send_json($data, $statusCode = 200)
         if (!headers_sent()) {
             http_response_code(500);
         }
-        echo json_encode(array('ok' => false, 'mensaje' => 'Error al codificar JSON'));
+        echo json_encode(array('ok' => false, 'mensaje' => 'Error al codificar JSON'), JSON_UNESCAPED_UNICODE);
         return;
     }
     echo $json;
@@ -648,4 +648,53 @@ function fetch_paginated_prepared($conn, $countSql, $dataSql, $types, $params, $
         'items' => $items,
         'pagination' => $meta,
     );
+}
+
+/**
+ * Devuelve la cantidad de caracteres Unicode de una cadena UTF-8 (no bytes).
+ *
+ * @param string $text
+ * @return int
+ */
+function utf8_len($text)
+{
+    $str = (string) $text;
+    if (function_exists('mb_strlen')) {
+        return (int) mb_strlen($str, 'UTF-8');
+    }
+    $count = @preg_match_all('/./us', $str, $matches);
+    return $count === false ? strlen($str) : (int) $count;
+}
+
+/**
+ * Convierte una cadena UTF-8 a minúsculas respetando tildes y ñ.
+ *
+ * @param string $text
+ * @return string
+ */
+function utf8_lower($text)
+{
+    $str = (string) $text;
+    if (function_exists('mb_strtolower')) {
+        return mb_strtolower($str, 'UTF-8');
+    }
+    return strtolower($str);
+}
+
+/**
+ * Capitaliza el primer carácter Unicode de una cadena UTF-8 sin romper caracteres multibyte.
+ *
+ * @param string $text
+ * @return string
+ */
+function utf8_ucfirst($text)
+{
+    $str = (string) $text;
+    if ($str === '') {
+        return '';
+    }
+    if (function_exists('mb_substr') && function_exists('mb_strtoupper')) {
+        return mb_strtoupper(mb_substr($str, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($str, 1, null, 'UTF-8');
+    }
+    return ucfirst($str);
 }

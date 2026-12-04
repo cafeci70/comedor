@@ -6,7 +6,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.volley.Request;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.ejemplo.comedor.core.common.Resource;
 import com.ejemplo.comedor.core.common.ResultCallback;
 import com.ejemplo.comedor.data.model.PaginatedResult;
@@ -40,7 +39,7 @@ public class VolleyClient {
                                           @NonNull String errorFallback,
                                           @Nullable Object tag,
                                           @NonNull ResultCallback<PaginatedResult<T>> callback) {
-        JsonObjectRequest request = new JsonObjectRequest(
+        Utf8JsonObjectRequest request = new Utf8JsonObjectRequest(
                 Request.Method.GET,
                 url,
                 null,

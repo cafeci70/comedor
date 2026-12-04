@@ -196,7 +196,7 @@ admin_render_header('movimientos', 'Panel Administrador - Auditoría de Saldo');
                             <td>
                                 <?php echo admin_esc($mov['responsable_nombre']); ?><br>
                                 <span class="admin-helper-note" style="margin:0;">
-                                    <?php echo admin_esc(ucfirst($mov['responsable_rol']) . ' · ' . $mov['responsable_codigo']); ?>
+                                    <?php echo admin_esc(utf8_ucfirst($mov['responsable_rol']) . ' · ' . $mov['responsable_codigo']); ?>
                                 </span>
                             </td>
                             <td><?php echo admin_esc($mov['mov_observacion']); ?></td>

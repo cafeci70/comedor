@@ -638,7 +638,7 @@ function admin_render_meal_report_card($containerId, $turnoLabel, $comida)
                     <span><?php echo admin_esc($motivo !== '' ? $motivo : 'Este turno se encuentra deshabilitado por el administrador.'); ?></span>
                 <?php } else { ?>
                     <strong>Sin tickets vendidos</strong>
-                    <span>No se registraron compras de <?php echo admin_esc(strtolower($turnoLabel)); ?> para esta fecha.</span>
+                    <span>No se registraron compras de <?php echo admin_esc(utf8_lower($turnoLabel)); ?> para esta fecha.</span>
                 <?php } ?>
             </div>
         <?php } ?>

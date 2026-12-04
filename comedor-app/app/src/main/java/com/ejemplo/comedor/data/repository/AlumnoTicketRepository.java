@@ -17,6 +17,8 @@ import com.ejemplo.comedor.data.model.TurnosConfig;
 import com.ejemplo.comedor.data.remote.AlumnoTicketRemoteDataSource;
 import com.ejemplo.comedor.data.remote.TurnosRemoteDataSource;
 
+import java.nio.charset.StandardCharsets;
+
 import net.glxn.qrgen.android.QRCode;
 
 /**
@@ -228,7 +230,10 @@ public class AlumnoTicketRepository {
             }
             TicketReporte rawTicket = result.getData();
             appExecutors.diskIO().execute(() -> {
-                Bitmap bitmap = QRCode.from(rawTicket.getQrPayload()).withSize(500, 500).bitmap();
+                Bitmap bitmap = QRCode.from(rawTicket.getQrPayload())
+                        .withCharset(StandardCharsets.UTF_8.name())
+                        .withSize(500, 500)
+                        .bitmap();
                 TicketReporte withQr = rawTicket.withQrBitmap(bitmap);
                 appExecutors.mainThread().execute(() -> callback.onResult(Resource.success(withQr)));
             });

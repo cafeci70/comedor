@@ -119,7 +119,7 @@ try {
             'ok' => false,
             'codigo_estado' => 'NO_ENCONTRADO',
             'turno' => $turno,
-            'mensaje' => 'No existe ticket de ' . strtolower($cols['label']) . ' comprado para hoy con ese código o QR.',
+            'mensaje' => 'No existe ticket de ' . utf8_lower($cols['label']) . ' comprado para hoy con ese código o QR.',
             'hora_actual' => substr($horaActual, 0, 5),
         ));
     }
@@ -167,7 +167,7 @@ try {
         send_json(array_merge($payloadBase, array(
             'ok' => false,
             'codigo_estado' => 'VENCIDO',
-            'mensaje' => 'Ticket VENCIDO: el horario de ' . strtolower($cols['label'])
+            'mensaje' => 'Ticket VENCIDO: el horario de ' . utf8_lower($cols['label'])
                 . ' cerró a las ' . $turnoConfig['hora_fin'] . '. Sin reembolso.',
         )));
     }
@@ -178,7 +178,7 @@ try {
         send_json(array_merge($payloadBase, array(
             'ok' => false,
             'codigo_estado' => 'FUERA_DE_HORARIO',
-            'mensaje' => 'Aún no inicia la atención de ' . strtolower($cols['label'])
+            'mensaje' => 'Aún no inicia la atención de ' . utf8_lower($cols['label'])
                 . ' (inicia a las ' . $turnoConfig['hora_inicio'] . ').',
         )));
     }
@@ -200,7 +200,7 @@ try {
     send_json(array_merge($payloadBase, array(
         'ok' => true,
         'codigo_estado' => 'VALIDO',
-        'mensaje' => 'Ticket válido · Entregar ' . strtolower($cols['label']),
+        'mensaje' => 'Ticket válido · Entregar ' . utf8_lower($cols['label']),
         'validado_hora' => substr($horaActual, 0, 8),
     )));
 } catch (Throwable $e) {

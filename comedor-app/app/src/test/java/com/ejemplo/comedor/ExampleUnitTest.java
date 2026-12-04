@@ -23,8 +23,8 @@ import static org.junit.Assert.assertTrue;
 public class ExampleUnitTest {
 
     @Test
-    public void utf8Decode_preservaTildesYEnieSinHeaderCharset() {
-        String esperado = "{\"ok\":false,\"mensaje\":\"Año académico inválido: menú finalizó, ¿desea reintentar mañana?\"}";
+    public void utf8Decode_preservaTildesEnieYUnicode4BytesSinHeaderCharset() {
+        String esperado = "{\"ok\":false,\"mensaje\":\"Año académico inválido: menú finalizó, ¿desea reintentar mañana? ¡Atención! 🍽️\"}";
         byte[] utf8Bytes = esperado.getBytes(StandardCharsets.UTF_8);
 
         Map<String, String> headersSinCharset = new HashMap<>();

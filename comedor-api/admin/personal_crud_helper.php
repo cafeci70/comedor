@@ -88,11 +88,11 @@ function admin_ejecutar_crud_personal($role, $activeTab, $pageTitle, $scriptName
 
             if ($formData['usu_nombre'] === '' || $formData['usu_apellido'] === '') {
                 $mensajeError = 'Nombre y apellido son obligatorios.';
-            } elseif ($formData['usu_codigo_dni'] === '' || strlen($formData['usu_codigo_dni']) > 20 || preg_match('/\s/', $formData['usu_codigo_dni'])) {
+            } elseif ($formData['usu_codigo_dni'] === '' || utf8_len($formData['usu_codigo_dni']) > 20 || preg_match('/\s/u', $formData['usu_codigo_dni'])) {
                 $mensajeError = 'El DNI o código es obligatorio, sin espacios y de máximo 20 caracteres.';
             } elseif ($formData['usu_correo'] !== '' && !filter_var($formData['usu_correo'], FILTER_VALIDATE_EMAIL)) {
                 $mensajeError = 'El correo electrónico no tiene un formato válido.';
-            } elseif (strlen($formData['usu_celular']) > 11) {
+            } elseif (utf8_len($formData['usu_celular']) > 11) {
                 $mensajeError = 'El celular no puede superar 11 caracteres.';
             } elseif ($accion === 'crear') {
                 if ($clave === '') {

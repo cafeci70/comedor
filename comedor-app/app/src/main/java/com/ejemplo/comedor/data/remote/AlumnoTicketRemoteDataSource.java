@@ -6,11 +6,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.volley.Request;
-import com.android.volley.toolbox.JsonArrayRequest;
 import com.ejemplo.comedor.core.common.Resource;
 import com.ejemplo.comedor.core.common.ResultCallback;
 import com.ejemplo.comedor.core.network.ApiConfig;
 import com.ejemplo.comedor.core.network.ApiResponseParser;
+import com.ejemplo.comedor.core.network.Utf8JsonArrayRequest;
 import com.ejemplo.comedor.core.network.Utf8StringRequest;
 import com.ejemplo.comedor.core.network.VolleyClient;
 import com.ejemplo.comedor.core.utils.NumberUtils;
@@ -53,7 +53,7 @@ public class AlumnoTicketRemoteDataSource {
         String url = apiConfig.endpoint(
                 tipo.getReporteEndpointPath() + "?id_alumno=" + Uri.encode(alumnoId)
         );
-        JsonArrayRequest request = new JsonArrayRequest(
+        Utf8JsonArrayRequest request = new Utf8JsonArrayRequest(
                 url,
                 response -> {
                     if (response == null || response.length() == 0) {
@@ -143,7 +143,7 @@ public class AlumnoTicketRemoteDataSource {
     public void checkHayMenu(@Nullable Object tag,
                              @NonNull ResultCallback<Boolean> callback) {
         String url = apiConfig.endpoint(ENDPOINT_COMPROBAR_MENU);
-        JsonArrayRequest request = new JsonArrayRequest(
+        Utf8JsonArrayRequest request = new Utf8JsonArrayRequest(
                 url,
                 response -> callback.onResult(Resource.success(response != null && response.length() > 0)),
                 error -> {
@@ -166,7 +166,7 @@ public class AlumnoTicketRemoteDataSource {
                                      @Nullable Object tag,
                                      @NonNull ResultCallback<Integer> callback) {
         String url = apiConfig.endpoint(ENDPOINT_REPORTE_STOCK);
-        JsonArrayRequest request = new JsonArrayRequest(
+        Utf8JsonArrayRequest request = new Utf8JsonArrayRequest(
                 url,
                 response -> {
                     if (response == null || response.length() == 0) {
@@ -203,7 +203,7 @@ public class AlumnoTicketRemoteDataSource {
                               @Nullable Object tag,
                               @NonNull ResultCallback<Boolean> callback) {
         String url = apiConfig.endpoint(ENDPOINT_COMPROBAR_COMPRA + Uri.encode(alumnoId));
-        JsonArrayRequest request = new JsonArrayRequest(
+        Utf8JsonArrayRequest request = new Utf8JsonArrayRequest(
                 url,
                 response -> {
                     boolean comprado = false;
@@ -281,7 +281,7 @@ public class AlumnoTicketRemoteDataSource {
                                  @Nullable Object tag,
                                  @NonNull ResultCallback<String> callback) {
         String url = apiConfig.endpoint(ENDPOINT_REPORTE_SALDO + Uri.encode(alumnoId));
-        JsonArrayRequest request = new JsonArrayRequest(
+        Utf8JsonArrayRequest request = new Utf8JsonArrayRequest(
                 url,
                 response -> {
                     if (response != null && response.length() > 0) {

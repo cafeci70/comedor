@@ -6,11 +6,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.volley.Request;
-import com.android.volley.toolbox.JsonArrayRequest;
 import com.ejemplo.comedor.core.common.Resource;
 import com.ejemplo.comedor.core.common.ResultCallback;
 import com.ejemplo.comedor.core.network.ApiConfig;
 import com.ejemplo.comedor.core.network.ApiResponseParser;
+import com.ejemplo.comedor.core.network.Utf8JsonArrayRequest;
 import com.ejemplo.comedor.core.network.Utf8StringRequest;
 import com.ejemplo.comedor.core.network.VolleyClient;
 import com.ejemplo.comedor.data.model.AlumnoResumen;
@@ -68,7 +68,7 @@ public class SecretariaSaldoRemoteDataSource {
                                   @Nullable Object tag,
                                   @NonNull ResultCallback<String> callback) {
         String url = apiConfig.endpoint(ENDPOINT_NOMBRE_ALUMNO + Uri.encode(codigo));
-        JsonArrayRequest request = new JsonArrayRequest(
+        Utf8JsonArrayRequest request = new Utf8JsonArrayRequest(
                 url,
                 response -> {
                     if (response == null || response.length() == 0) {
@@ -185,7 +185,7 @@ public class SecretariaSaldoRemoteDataSource {
                                         @NonNull JsonArrayMapper mapper,
                                         @NonNull ResultCallback<T> callback) {
         String url = apiConfig.endpoint(relativePath);
-        JsonArrayRequest request = new JsonArrayRequest(
+        Utf8JsonArrayRequest request = new Utf8JsonArrayRequest(
                 url,
                 response -> {
                     if (response == null || response.length() == 0) {

@@ -4,11 +4,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.volley.Request;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.ejemplo.comedor.core.common.Resource;
 import com.ejemplo.comedor.core.common.ResultCallback;
 import com.ejemplo.comedor.core.network.ApiConfig;
 import com.ejemplo.comedor.core.network.ApiResponseParser;
+import com.ejemplo.comedor.core.network.Utf8JsonObjectRequest;
 import com.ejemplo.comedor.core.network.Utf8StringRequest;
 import com.ejemplo.comedor.core.network.VolleyClient;
 import com.ejemplo.comedor.data.model.EntregasResumen;
@@ -95,7 +95,7 @@ public class ValidadorRemoteDataSource {
     public void fetchResumenEntregas(@Nullable Object tag,
                                      @NonNull ResultCallback<EntregasResumen> callback) {
         String url = apiConfig.endpoint(ENDPOINT_RESUMEN_ENTREGAS);
-        JsonObjectRequest request = new JsonObjectRequest(
+        Utf8JsonObjectRequest request = new Utf8JsonObjectRequest(
                 Request.Method.GET,
                 url,
                 null,

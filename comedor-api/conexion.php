@@ -21,7 +21,9 @@ class conexion
 
         if ($this->conn && !$this->conn->connect_errno) {
             if (!$this->conn->set_charset('utf8mb4')) {
-                $this->conn->set_charset('utf8');
+                if (!$this->conn->query("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci")) {
+                    error_log('MySQL utf8mb4 charset error: ' . $this->conn->error);
+                }
             }
             $tzName = getenv('APP_TIMEZONE');
             if ($tzName === false || trim($tzName) === '') {

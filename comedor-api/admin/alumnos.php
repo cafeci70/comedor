@@ -88,11 +88,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($formData['alum_nombres'] === '' || $formData['alum_apellido_pa'] === '' || $formData['alum_apellido_ma'] === '') {
             $mensajeError = 'Nombres y ambos apellidos son obligatorios.';
-        } elseif ($formData['alum_codigo'] === '' || strlen($formData['alum_codigo']) > 20 || preg_match('/\s/', $formData['alum_codigo'])) {
+        } elseif ($formData['alum_codigo'] === '' || utf8_len($formData['alum_codigo']) > 20 || preg_match('/\s/u', $formData['alum_codigo'])) {
             $mensajeError = 'El código de alumno es obligatorio, sin espacios y de máximo 20 caracteres.';
         } elseif ($formData['alum_correo'] !== '' && !filter_var($formData['alum_correo'], FILTER_VALIDATE_EMAIL)) {
             $mensajeError = 'El correo electrónico no tiene un formato válido.';
-        } elseif (strlen($formData['alum_celular']) > 11) {
+        } elseif (utf8_len($formData['alum_celular']) > 11) {
             $mensajeError = 'El celular no puede superar 11 caracteres.';
         } elseif ($accion === 'crear') {
             if ($clave === '') {

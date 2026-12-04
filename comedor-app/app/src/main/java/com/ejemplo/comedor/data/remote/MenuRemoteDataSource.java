@@ -6,11 +6,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.volley.Request;
-import com.android.volley.toolbox.JsonArrayRequest;
 import com.ejemplo.comedor.core.common.Resource;
 import com.ejemplo.comedor.core.common.ResultCallback;
 import com.ejemplo.comedor.core.network.ApiConfig;
 import com.ejemplo.comedor.core.network.ApiResponseParser;
+import com.ejemplo.comedor.core.network.Utf8JsonArrayRequest;
 import com.ejemplo.comedor.core.network.Utf8StringRequest;
 import com.ejemplo.comedor.core.network.VolleyClient;
 import com.ejemplo.comedor.data.model.MenuHorarioItem;
@@ -46,7 +46,7 @@ public class MenuRemoteDataSource {
     public void fetchMenuHorario(@Nullable Object tag,
                                  @NonNull ResultCallback<List<MenuHorarioItem>> callback) {
         String url = apiConfig.endpoint(ENDPOINT_REPORTE_HORARIO);
-        JsonArrayRequest request = new JsonArrayRequest(
+        Utf8JsonArrayRequest request = new Utf8JsonArrayRequest(
                 url,
                 response -> {
                     try {
